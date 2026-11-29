@@ -1672,3 +1672,20 @@ function renderSpeedGaugeHUD(speedKmh, targetEl) {
     </div>
   `;
 }
+
+/**
+ * Initialize adaptive network status beacon for offline mesh sync awareness
+ * @param {Function} onStateChange - Callback receiving boolean isOnline
+ */
+function initNetworkBeacon(onStateChange) {
+  function updateOnlineStatus() {
+    const online = navigator.onLine !== false;
+    document.documentElement.classList.toggle('is-offline-mode', !online);
+    if (typeof onStateChange === 'function') {
+      onStateChange(online);
+    }
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+}
