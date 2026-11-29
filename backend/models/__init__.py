@@ -34,3 +34,4 @@ from .refund_claim import RefundClaim
 from .multimodal_transfer import MultimodalTransfer
 from .duration_log import DurationLog
 from .loading_zone import LoadingZoneModel
+from .docking_packet import DockingPacketModel
