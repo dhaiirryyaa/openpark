@@ -4029,7 +4029,9 @@ body.night-vision-tactical {
   body.theme-outletbuddy .dynamic-island-nav,
   body.theme-outletbuddy #btn-show-deck,
   body.theme-outletbuddy .ai-copilot-card,
-  body.theme-outletbuddy .sidebar-drag-handle {
+  body.theme-outletbuddy .sidebar-drag-handle,
+  body.theme-outletbuddy #explore-sort-bar,
+  body.theme-outletbuddy #map-legend-pill {
     display: none !important;
   }
 
@@ -4165,16 +4167,17 @@ body.night-vision-tactical {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 20px 14px;
-  gap: 8px;
+  padding: 6px 14px 12px;
+  gap: 5px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   background: #161616;
+  white-space: nowrap;
 }
 
 .ob-filter-group {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .ob-filter-label {
@@ -4188,14 +4191,14 @@ body.night-vision-tactical {
   background: #222222;
   border: 1px solid #333333;
   border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 12px;
+  padding: 4px 7px;
+  font-size: 11px;
   font-weight: 600;
   color: #f5f5f5;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   transition: all 0.15s ease;
 }
 
@@ -4208,14 +4211,14 @@ body.night-vision-tactical {
   background: #222222;
   border: 1px solid #333333;
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 4px 8px;
+  font-size: 11px;
   font-weight: 600;
   color: #f5f5f5;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-left: auto;
   transition: all 0.15s ease;
 }
@@ -4289,9 +4292,10 @@ body.night-vision-tactical {
 .ob-avatar-nike { background: #fbcfe8; color: #111827; }
 .ob-avatar-puma { background: #ffffff; color: #000000; }
 .ob-avatar-underarmour { background: #ffffff; color: #000000; }
-.ob-avatar-timberland { background: #fde047; color: #1c1917; }
-.ob-avatar-ea7 { background: #374151; color: #f9fafb; }
-.ob-avatar-converse { background: #1f2937; color: #f9fafb; }
+.ob-avatar-timberland { background: #eab308; color: #1c1917; }
+.ob-avatar-ea7 { background: #18181b; color: #ffffff; border: 1.5px solid #3f3f46; }
+.ob-avatar-converse { background: #111827; color: #f9fafb; border: 1px solid #374151; }
+.ob-avatar-ubcity { background: #0f172a; color: #ffffff; border: 1.5px solid #3b82f6; }
 .ob-avatar-parking { background: #0071e3; color: #ffffff; }
 .ob-avatar-ev { background: #10b981; color: #ffffff; }
 

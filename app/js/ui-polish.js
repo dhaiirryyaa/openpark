@@ -688,6 +688,7 @@
   });
 
   UIPolish.register('mapLegendPill', () => {
+    if (document.body.classList.contains('theme-outletbuddy')) return;
     if (document.getElementById('map-legend-pill')) return;
     const legend = document.createElement('div');
     legend.id = 'map-legend-pill';
@@ -772,6 +773,7 @@
   });
 
   UIPolish.register('exploreSortBarUI', () => {
+    if (document.body.classList.contains('theme-outletbuddy')) return;
     const viewExplore = document.getElementById('view-explore');
     if (!viewExplore || document.getElementById('explore-sort-bar')) return;
 

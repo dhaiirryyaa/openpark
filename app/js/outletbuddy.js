@@ -215,13 +215,13 @@
       case 'underarmour':
         return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round"><path d="M7 6v6a5 5 0 0 0 10 0V6"/><path d="M17 18v-6a5 5 0 0 0-10 0v6"/></svg>`;
       case 'timberland':
-        return `<svg viewBox="0 0 24 24" width="22" height="22" fill="#1c1917"><path d="M12 2L4 9h3v5H4l8 8 8-8h-3V9h3L12 2z"/></svg>`;
+        return `<svg viewBox="0 0 24 24" width="22" height="22" fill="#1c1917"><path d="M12 2a4 4 0 0 0-4 4c0 .3.03.6.1.9A3.5 3.5 0 0 0 5 10c0 1.5 1 2.8 2.4 3.2v3.8h2.3V14h4.6v3h2.3v-3.8c1.4-.4 2.4-1.7 2.4-3.2 0-1.6-1.1-3-2.6-3.4.1-.3.1-.6.1-.9a4 4 0 0 0-4-4h-2.5z"/></svg>`;
       case 'ea7':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><text x="12" y="16" font-size="10" font-weight="900" text-anchor="middle" fill="#f9fafb" font-family="-apple-system, BlinkMacSystemFont, sans-serif">EA7</text></svg>`;
+        return `<svg viewBox="0 0 24 24" width="22" height="22"><text x="12" y="16" font-size="9" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="0.5">EA7</text></svg>`;
       case 'converse':
         return `<svg viewBox="0 0 24 24" width="22" height="22" fill="#f9fafb"><circle cx="12" cy="12" r="9" fill="none" stroke="#f9fafb" stroke-width="1.8"/><polygon points="12 4 14.5 9 20 9.8 16 13.7 17 19.2 12 16.5 7 19.2 8 13.7 4 9.8 9.5 9 12 4"/></svg>`;
       case 'ubcity':
-        return `<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff"><polygon points="12 2 2 9 12 22 22 9 12 2"/></svg>`;
+        return `<svg viewBox="0 0 24 24" width="22" height="22" fill="#60a5fa"><polygon points="12 2 2 9 12 22 22 9 12 2"/></svg>`;
       default:
         return `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4.5a3.5 3.5 0 0 1 0 7H9"/></svg>`;
     }
@@ -266,7 +266,7 @@
         }
         const defaultStore = this.stores[0];
         if (defaultStore) {
-          this.selectStore(defaultStore.id, false);
+          this.selectStore(defaultStore.id, true);
         }
       };
 
@@ -433,12 +433,14 @@
         window.MapEngine.highlightMarker(storeId);
       }
 
-      // Smooth camera fly
+      // Smooth camera fly - offset longitude slightly west so store pin is framed in the right map canvas, completely clear of the floating popover card
       if (flyMap && window.MapEngine && window.MapEngine.map) {
+        const offsetLon = window.innerWidth >= 900 ? (store.lon - 0.0032) : store.lon;
+        const offsetLat = window.innerWidth >= 900 ? (store.lat - 0.0006) : store.lat;
         window.MapEngine.map.flyTo({
-          center: [store.lon, store.lat],
-          zoom: 16.2,
-          pitch: 35,
+          center: [offsetLon, offsetLat],
+          zoom: 15.8,
+          pitch: 30,
           bearing: 0,
           speed: 0.9,
           essential: true
