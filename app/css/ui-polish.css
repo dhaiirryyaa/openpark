@@ -3927,3 +3927,25 @@ input:focus-visible {
   border: 1px solid rgba(0, 113, 227, 0.5) !important;
   box-shadow: 0 8px 32px rgba(0, 113, 227, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.4) !important;
 }
+
+/* v3.0.0 Radar Pulse Ring and Ambient Card Glow */
+.radar-pulse-ring {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(16, 185, 129, 0.6);
+  animation: radarPulseExpand 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes radarPulseExpand {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  70% { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.radar-card-glow {
+  box-shadow: 0 0 25px -4px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.3s ease;
+}
