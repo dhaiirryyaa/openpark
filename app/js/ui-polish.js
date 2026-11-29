@@ -1654,3 +1654,21 @@
     window.addEventListener('openpark:ready', () => UIPolish.boot(), { once: true });
   }
 })();
+
+/**
+ * Render dynamic speed gauge micro-widget in active navigation HUD
+ * @param {number} speedKmh - Current vehicle speed in km/h
+ * @param {HTMLElement} targetEl - Container element
+ */
+function renderSpeedGaugeHUD(speedKmh, targetEl) {
+  if (!targetEl) return;
+  const clamped = Math.max(0, Math.min(180, Math.round(speedKmh || 0)));
+  const percentage = (clamped / 120) * 100;
+  const color = clamped > 80 ? '#ef4444' : clamped > 50 ? '#f59e0b' : '#10b981';
+  targetEl.innerHTML = `
+    <div class="hud-speed-gauge flex items-baseline gap-1" title="Current Speed">
+      <span class="text-2xl font-black tracking-tight" style="color: ${color}">${clamped}</span>
+      <span class="text-[10px] font-semibold text-zinc-400 uppercase">km/h</span>
+    </div>
+  `;
+}
