@@ -3960,3 +3960,15 @@ input:focus-visible {
 .control-center-sheet-spring.sheet-dragging {
   transition: none !important;
 }
+
+/* Tactical Amber Night-Vision Tokens */
+body.night-vision-tactical {
+  --color-brand-primary: #f59e0b;
+  --color-brand-glow: rgba(245, 158, 11, 0.3);
+  --color-glass-surface: rgba(24, 18, 10, 0.82);
+  --color-border-subtle: rgba(245, 158, 11, 0.2);
+}
+
+.tactical-amber-glow {
+  box-shadow: 0 0 20px -2px rgba(245, 158, 11, 0.4);
+}
