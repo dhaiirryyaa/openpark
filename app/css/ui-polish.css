@@ -3972,3 +3972,603 @@ body.night-vision-tactical {
 .tactical-amber-glow {
   box-shadow: 0 0 20px -2px rgba(245, 158, 11, 0.4);
 }
+
+/* ==========================================================================
+   OutletBuddy Interactive Map UI Design Language (Dribbble 25108863)
+   Aesthetic: Deep Charcoal #161616, Glowing Mint #5CE1A6, High-Contrast Badges
+   ========================================================================== */
+
+:root {
+  --ob-bg-dark: #161616;
+  --ob-bg-card: #202020;
+  --ob-bg-card-hover: #262626;
+  --ob-bg-input: #262626;
+  --ob-border-subtle: #2d2d2d;
+  --ob-border-active: #5ce1a6;
+  --ob-mint-accent: #5ce1a6;
+  --ob-mint-glow: rgba(92, 225, 166, 0.35);
+  --ob-text-primary: #f5f5f5;
+  --ob-text-secondary: #9ca3af;
+  --ob-text-muted: #6b7280;
+}
+
+/* Desktop Split Layout (OutletBuddy) */
+@media (min-width: 900px) {
+  body.theme-outletbuddy #sidebar.studio-deck {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 380px !important;
+    max-width: 380px !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    background: #161616 !important;
+    border-right: 1px solid #282828 !important;
+    border-radius: 0 !important;
+    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.5) !important;
+    z-index: 99 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    transform: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  body.theme-outletbuddy #top-command-island {
+    left: 404px !important;
+    top: 20px !important;
+    max-width: calc(100vw - 440px) !important;
+  }
+}
+
+/* OutletBuddy Brand Header */
+.ob-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: #161616;
+}
+
+.ob-icon-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #222222;
+  border: 1px solid #333333;
+  color: #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ob-icon-circle-btn:hover {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.ob-brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ob-brand-logo-box {
+  width: 28px;
+  height: 28px;
+  background: #ffffff;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.ob-brand-logo-box svg {
+  width: 14px;
+  height: 14px;
+  fill: #000000;
+}
+
+.ob-brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+}
+
+/* OutletBuddy Search Input */
+.ob-search-container {
+  padding: 14px 20px 8px;
+  position: relative;
+  background: #161616;
+}
+
+.ob-search-box {
+  width: 100%;
+  height: 44px;
+  background: #252525;
+  border: 1px solid #353535;
+  border-radius: 12px;
+  padding: 0 42px 0 16px;
+  font-size: 14px;
+  color: #f5f5f5;
+  outline: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.ob-search-box::placeholder {
+  color: #7e8490;
+}
+
+.ob-search-box:focus {
+  border-color: #5ce1a6;
+  background: #292929;
+  box-shadow: 0 0 0 3px rgba(92, 225, 166, 0.15);
+}
+
+.ob-search-lens-icon {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888e99;
+  pointer-events: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* OutletBuddy Filter & Sort Strip */
+.ob-filter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 20px 14px;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: #161616;
+}
+
+.ob-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ob-filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #888e9b;
+  text-transform: capitalize;
+}
+
+.ob-filter-dropdown-btn {
+  background: #222222;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5f5f5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.ob-filter-dropdown-btn:hover {
+  background: #2b2b2b;
+  border-color: #444;
+}
+
+.ob-filters-toggle-btn {
+  background: #222222;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5f5f5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  transition: all 0.15s ease;
+}
+
+.ob-filters-toggle-btn:hover {
+  background: #2b2b2b;
+  border-color: #444;
+}
+
+/* OutletBuddy Store / Parking Cards List */
+.ob-scroll-list-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  background: #161616;
+}
+
+.ob-bottom-scroll-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, rgba(22, 22, 22, 0), #161616 90%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Individual Store Card (OutletBuddy) */
+.ob-store-card {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.ob-store-card:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ob-store-card.is-active-selected {
+  background: #202020 !important;
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 0 22px -3px rgba(92, 225, 166, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transform: scale(1.01);
+}
+
+.ob-card-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14px;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.ob-avatar-adidas { background: #ffffff; color: #000000; }
+.ob-avatar-nike { background: #fbcfe8; color: #111827; }
+.ob-avatar-puma { background: #ffffff; color: #000000; }
+.ob-avatar-underarmour { background: #ffffff; color: #000000; }
+.ob-avatar-timberland { background: #fde047; color: #1c1917; }
+.ob-avatar-ea7 { background: #374151; color: #f9fafb; }
+.ob-avatar-converse { background: #1f2937; color: #f9fafb; }
+.ob-avatar-parking { background: #0071e3; color: #ffffff; }
+.ob-avatar-ev { background: #10b981; color: #ffffff; }
+
+.ob-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ob-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f5f5f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.2px;
+}
+
+.ob-card-meta {
+  font-size: 12px;
+  color: #8e95a2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ob-meta-dist {
+  color: #9ca3af;
+}
+
+.ob-meta-dot {
+  font-size: 8px;
+  color: #4b5563;
+}
+
+.ob-meta-status-mint {
+  color: #5ce1a6 !important;
+  font-weight: 600;
+}
+
+.ob-card-actions-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-left: 10px;
+  color: #71717a;
+}
+
+.ob-badge-verified {
+  width: 17px;
+  height: 17px;
+  color: #9ca3af;
+}
+
+.ob-badge-sentiment {
+  width: 17px;
+  height: 17px;
+  color: #9ca3af;
+}
+
+/* Floating Store Detail Popover Card (Over Map) */
+.ob-floating-popover-card {
+  position: fixed;
+  z-index: 95;
+  width: 340px;
+  background: #202020;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4);
+  padding: 18px 20px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ob-floating-popover-card.is-visible {
+  display: flex !important;
+  animation: obPopoverFadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes obPopoverFadeUp {
+  0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (min-width: 900px) {
+  .ob-floating-popover-card {
+    top: 90px;
+    left: 410px;
+  }
+}
+
+@media (max-width: 899px) {
+  .ob-floating-popover-card {
+    bottom: 24px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}
+
+.ob-popover-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-popover-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ob-popover-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+}
+
+.ob-popover-sub {
+  font-size: 12px;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ob-strip-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #181818;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #e5e5e5;
+}
+
+.ob-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.ob-strip-price-tier {
+  letter-spacing: 1px;
+}
+
+.ob-strip-price-tier .active-tier {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.ob-strip-price-tier .muted-tier {
+  color: #555555;
+}
+
+.ob-popover-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ob-popover-headline {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.ob-popover-bullets {
+  font-size: 12px;
+  color: #9ca3af;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 16px;
+}
+
+.ob-popover-bullets li {
+  margin-bottom: 3px;
+}
+
+.ob-popover-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ob-btn-details-outlined {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  background: #282828;
+  border: 1px solid #3c3c3c;
+  color: #f5f5f5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.ob-btn-details-outlined:hover {
+  background: #323232;
+  border-color: #5ce1a6;
+  color: #ffffff;
+}
+
+.ob-btn-navigate-mint {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  background: #5ce1a6;
+  border: none;
+  color: #09090b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(92, 225, 166, 0.35);
+}
+
+.ob-btn-navigate-mint:hover {
+  background: #4ae09a;
+  box-shadow: 0 6px 18px rgba(92, 225, 166, 0.45);
+  transform: translateY(-1px);
+}
+
+/* Custom OutletBuddy Map Pins */
+.ob-map-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
+.ob-map-pin:hover {
+  transform: translate(-50%, -55%) scale(1.08);
+}
+
+.ob-pin-medallion {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.ob-map-pin.is-active-pin .ob-pin-medallion {
+  border-color: #5ce1a6;
+  box-shadow: 0 0 20px rgba(92, 225, 166, 0.8), 0 0 8px #5ce1a6;
+  transform: scale(1.12);
+}
+
+.ob-pin-sentiment-badge {
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f5f5f5;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+}
+
+/* Selected Pin Inverts to Solid Bright White with Bold Black Text (From Dribbble shot!) */
+.ob-map-pin.is-active-pin .ob-pin-sentiment-badge {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+  font-weight: 800 !important;
+  transform: scale(1.08);
+}
+
+/* Neon Mint Green Route Glow */
+.ob-route-mint-glow {
+  filter: drop-shadow(0 0 8px rgba(92, 225, 166, 0.75));
+}

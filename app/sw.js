@@ -2,7 +2,7 @@
    Enables 100% offline self-contained launch, precaching, tile persistence & API fallbacks.
 */
 
-const CACHE_NAME = 'openpark-offline-v67-release-v3';
+const CACHE_NAME = 'openpark-offline-v68-outletbuddy-ui';
 const PRECACHE_ASSETS = [
   '/favicon.ico',
   '/app/',
@@ -11,6 +11,7 @@ const PRECACHE_ASSETS = [
   '/app/css/ui-polish.css',
   '/app/js/locate.js',
   '/app/js/ui-polish.js',
+  '/app/js/outletbuddy.js',
   '/app/js/animated-list.js',
   '/app/js/jelly-radio.js',
   '/app/js/fable-motion.js',
