@@ -4031,7 +4031,8 @@ body.night-vision-tactical {
   body.theme-outletbuddy .ai-copilot-card,
   body.theme-outletbuddy .sidebar-drag-handle,
   body.theme-outletbuddy #explore-sort-bar,
-  body.theme-outletbuddy #map-legend-pill {
+  body.theme-outletbuddy #map-legend-pill,
+  body.theme-outletbuddy #gps-lost-banner {
     display: none !important;
   }
 
@@ -4293,11 +4294,44 @@ body.night-vision-tactical {
 .ob-avatar-puma { background: #ffffff; color: #000000; }
 .ob-avatar-underarmour { background: #ffffff; color: #000000; }
 .ob-avatar-timberland { background: #eab308; color: #1c1917; }
-.ob-avatar-ea7 { background: #18181b; color: #ffffff; border: 1.5px solid #3f3f46; }
-.ob-avatar-converse { background: #111827; color: #f9fafb; border: 1px solid #374151; }
-.ob-avatar-ubcity { background: #0f172a; color: #ffffff; border: 1.5px solid #3b82f6; }
+.ob-avatar-ea7 { background: #18181b; color: #ffffff; }
+.ob-avatar-converse { background: #111827; color: #f9fafb; }
+.ob-avatar-ubcity { background: #0f172a; color: #ffffff; }
 .ob-avatar-parking { background: #0071e3; color: #ffffff; }
 .ob-avatar-ev { background: #10b981; color: #ffffff; }
+
+/* Force SVG fill visibility on brand medallions */
+.ob-avatar-timberland svg path {
+  fill: #1c1917 !important;
+}
+
+.ob-avatar-ubcity svg polygon {
+  fill: #60a5fa !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.5 !important;
+}
+
+.ob-avatar-converse svg polygon {
+  fill: #ffffff !important;
+}
+
+.ob-avatar-converse svg circle {
+  stroke: #ffffff !important;
+}
+
+.ob-avatar-puma svg path,
+.ob-avatar-puma svg circle {
+  fill: #000000 !important;
+}
+
+.ob-avatar-ea7 svg text {
+  fill: #ffffff !important;
+  font-weight: 900 !important;
+}
+
+.ob-avatar-underarmour svg path {
+  stroke: #000000 !important;
+}
 
 .ob-card-body {
   flex: 1;
@@ -4555,7 +4589,8 @@ body.night-vision-tactical {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
+  padding: 0 14px;
   transition: all 0.2s ease;
   box-shadow: 0 4px 14px rgba(92, 225, 166, 0.35);
 }
@@ -4588,8 +4623,8 @@ body.night-vision-tactical {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6) !important;
   transition: all 0.2s ease;
   z-index: 2;
 }
