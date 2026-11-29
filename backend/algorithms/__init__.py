@@ -46,3 +46,8 @@ from .duration_survival import estimate_spot_departure_prob
 from .teleport_filter import detect_gps_teleportation
 from .checkdigit_validator import compute_plate_checksum
 from .double_parking_penalty import estimate_double_parking_delay
+
+from .loading_zone_forecaster import forecast_loading_bay_availability
+from .rf_attenuation import estimate_underground_rf_path_loss
+from .steering_smoothness import calculate_steering_smoothness
+from .acoustic_docking import calculate_acoustic_clearance
