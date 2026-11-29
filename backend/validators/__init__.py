@@ -39,3 +39,4 @@ from .refund_validator import validate_refund_claim
 
 from .multimodal_validator import validate_multimodal_payload
 from .duration_validator import validate_duration_payload
+from .loading_zone_validator import validate_loading_zone_payload
