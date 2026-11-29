@@ -242,8 +242,11 @@
       if (this.isInitialized) return;
       this.isInitialized = true;
 
-      // Ensure theme-outletbuddy class is present
+      // Ensure theme-outletbuddy class is present and welcome modal is cleared
       document.body.classList.add('theme-outletbuddy');
+      document.body.classList.remove('welcome-active');
+      const welcome = document.getElementById('welcome-overlay');
+      if (welcome) welcome.classList.add('is-hidden');
 
       // Integrate OutletBuddy stores into global application state
       if (window.STATE) {
@@ -256,8 +259,8 @@
       this.bindControls();
       this.renderSidebarStores();
 
-      // Automatically select default store (Adidas as featured in Dribbble shot)
-      setTimeout(() => {
+      // Automatically render map markers and select default store (Adidas as featured in Dribbble shot)
+      const renderAndSelect = () => {
         if (window.MapEngine && window.MapEngine.renderLotMarkers && window.STATE) {
           window.MapEngine.renderLotMarkers(window.STATE.lots);
         }
@@ -265,10 +268,21 @@
         if (defaultStore) {
           this.selectStore(defaultStore.id, false);
         }
-      }, 500);
+      };
+
+      setTimeout(renderAndSelect, 400);
+      setTimeout(renderAndSelect, 1200);
     },
 
     bindControls() {
+      // Popover Close button
+      const btnClose = document.getElementById('ob-popover-btn-close');
+      if (btnClose) {
+        btnClose.addEventListener('click', () => {
+          this.hideDetailPopover();
+        });
+      }
+
       // Search input handler
       const sInput = document.getElementById('ob-search-input');
       if (sInput) {

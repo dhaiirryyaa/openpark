@@ -2843,16 +2843,17 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261125_v66" />
-  <script src="js/outletbuddy.js"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261129_v69" />
+  <script src="js/outletbuddy.js?v=20261129_v69"></script>
 </head>
-<body class="welcome-active theme-outletbuddy">
+<body class="theme-outletbuddy">
 
   <!-- Fullscreen Map Engine Container -->
   <div id="map-viewport" role="region" aria-label="Interactive city parking map"></div>
 
   <!-- Floating Store Detail Popover Card (OutletBuddy Map Popover, Dribbble 25108863) -->
   <div id="outletbuddy-popover" class="ob-floating-popover-card" role="dialog" aria-label="Store & Parking Details">
+    <button class="ob-popover-close-btn" id="ob-popover-btn-close" aria-label="Close details">✕</button>
     <div class="ob-popover-header">
       <div class="ob-card-avatar ob-avatar-adidas" id="ob-popover-avatar"></div>
       <div class="ob-popover-info">
@@ -6951,6 +6952,10 @@
 
         async loadViewportPois() {
           if (!this.map) return;
+          if (document.body.classList.contains('theme-outletbuddy')) {
+            this.clearPoiMarkers();
+            return;
+          }
 
           // When Google Maps native styles are active, Google's tiles already render all
           // places, buildings, PGs, shops, and roads with 100% millimeter-precise accuracy.
@@ -7625,9 +7630,11 @@
             activePins.push({ lat: Number(STATE.destination.lat), lon: Number(STATE.destination.lon), type: 'destination', radius: 1500 });
           }
 
+          const isOB = document.body.classList.contains('theme-outletbuddy');
+
           // If no searched place, no destination pin, and no lot is selected:
-          // HIDE all lot badges to keep the map clean and uncluttered
-          if (activePins.length === 0 && !STATE.selectedLot) {
+          // HIDE lot badges in standard mode, but in OutletBuddy mode always show the store pins
+          if (!isOB && activePins.length === 0 && !STATE.selectedLot) {
             return;
           }
 
@@ -7635,21 +7642,19 @@
             ? UIController.filterLots(lots)
             : lots;
 
-          // Filter lots to ONLY those that have an active searched place or pin location near them
-          const relevantLots = filtered.filter(lot => {
-            // Always keep explicitly selected lot
-            if (STATE.selectedLot && STATE.selectedLot.id == lot.id) return true;
-
-            const lon = Number(lot.lon !== undefined ? lot.lon : lot.lng);
-            const lat = Number(lot.lat);
-            if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
-
-            // Check if lot is within radius of ANY active pin
-            return activePins.some(pin => {
-              const dMeters = calculateDistanceMeters(pin.lat, pin.lon, lat, lon);
-              return dMeters <= pin.radius;
+          // In OutletBuddy mode, show all stores from stores list; in standard mode filter by active pin
+          const relevantLots = isOB
+            ? (filtered && filtered.length > 0 ? filtered : (window.OutletBuddyEngine ? window.OutletBuddyEngine.stores : lots))
+            : filtered.filter(lot => {
+              if (STATE.selectedLot && STATE.selectedLot.id == lot.id) return true;
+              const lon = Number(lot.lon !== undefined ? lot.lon : lot.lng);
+              const lat = Number(lot.lat);
+              if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
+              return activePins.some(pin => {
+                const dMeters = calculateDistanceMeters(pin.lat, pin.lon, lat, lon);
+                return dMeters <= pin.radius;
+              });
             });
-          });
 
           // Sort by distance to the primary pin (searched place or device pin)
           if (activePins.length > 0) {
@@ -7665,7 +7670,7 @@
 
           // At low zoom (< 14.0), even if near a pin, don't crowd the map: show at most the 3 closest lots
           const currentZoom = (this.map && typeof this.map.getZoom === 'function') ? this.map.getZoom() : 16.0;
-          const maxPills = currentZoom < 14.0 ? 3 : (currentZoom < 15.5 ? 8 : 14);
+          const maxPills = isOB ? 20 : (currentZoom < 14.0 ? 3 : (currentZoom < 15.5 ? 8 : 14));
 
           relevantLots.slice(0, maxPills).forEach((lot, idx) => {
             const lon = Number(lot.lon !== undefined ? lot.lon : lot.lng);
@@ -7739,7 +7744,11 @@
 
             el.addEventListener('click', (e) => {
               e.stopPropagation();
-              ParkingApp.selectLot(lot.id);
+              if (isOB && window.OutletBuddyEngine) {
+                window.OutletBuddyEngine.selectStore(lot.id, true);
+              } else {
+                ParkingApp.selectLot(lot.id);
+              }
             });
 
             const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
@@ -11334,6 +11343,13 @@
         },
 
         async loadNearbyLots(lat, lon) {
+          if (document.body.classList.contains('theme-outletbuddy')) {
+            if (window.OutletBuddyEngine && window.OutletBuddyEngine.stores) {
+              STATE.lots = window.OutletBuddyEngine.stores;
+              MapEngine.renderLotMarkers(STATE.lots);
+              return;
+            }
+          }
           let targetLat = Number(lat);
           let targetLon = Number(lon);
           if (!Number.isFinite(targetLat) || !Number.isFinite(targetLon)) {
@@ -11783,9 +11799,9 @@
           const overlay = document.getElementById('welcome-overlay');
           if (!overlay) return;
 
-          // Skip welcome modal if deep-linked via URL params (?lat= or ?dest_lat=)
+          // Skip welcome modal in OutletBuddy theme or if deep-linked via URL params (?lat= or ?dest_lat=)
           const params = new URLSearchParams(window.location.search);
-          if (params.has('lat') || params.has('dest_lat') || params.has('q')) {
+          if (document.body.classList.contains('theme-outletbuddy') || params.has('lat') || params.has('dest_lat') || params.has('q')) {
             this.hide(true);
           } else {
             document.body.classList.add('welcome-active');

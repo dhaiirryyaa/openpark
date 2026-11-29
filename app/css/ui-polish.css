@@ -4017,10 +4017,42 @@ body.night-vision-tactical {
     opacity: 1 !important;
   }
 
-  body.theme-outletbuddy #top-command-island {
-    left: 404px !important;
-    top: 20px !important;
-    max-width: calc(100vw - 440px) !important;
+  /* In OutletBuddy mode, hide clutter and focus purely on OutletBuddy navigation experience */
+  body.theme-outletbuddy #top-command-island,
+  body.theme-outletbuddy .sidebar-header.deck-header,
+  body.theme-outletbuddy #btn-restore-deck,
+  body.theme-outletbuddy #parking-drawer,
+  body.theme-outletbuddy #btn-recenter-nav,
+  body.theme-outletbuddy #parking-hud,
+  body.theme-outletbuddy #btn-pull-control-center,
+  body.theme-outletbuddy #welcome-overlay,
+  body.theme-outletbuddy .dynamic-island-nav,
+  body.theme-outletbuddy #btn-show-deck,
+  body.theme-outletbuddy .ai-copilot-card,
+  body.theme-outletbuddy .sidebar-drag-handle {
+    display: none !important;
+  }
+
+  body.theme-outletbuddy .sidebar-views {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+
+  body.theme-outletbuddy #view-explore {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+    gap: 0 !important;
+  }
+
+  body.theme-outletbuddy #ob-stores-list {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
   }
 }
 
@@ -4354,9 +4386,33 @@ body.night-vision-tactical {
 
 @media (min-width: 900px) {
   .ob-floating-popover-card {
-    top: 90px;
-    left: 410px;
+    top: 30px;
+    left: 404px;
   }
+}
+
+.ob-popover-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  border: 1px solid #383838;
+  color: #9ca3af;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ob-popover-close-btn:hover {
+  background: #333333;
+  color: #ffffff;
+  border-color: #555555;
 }
 
 @media (max-width: 899px) {
