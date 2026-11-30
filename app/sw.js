@@ -2,7 +2,7 @@
    Enables 100% offline self-contained launch, precaching, tile persistence & API fallbacks.
 */
 
-const CACHE_NAME = 'openpark-offline-v74-restored-master';
+const CACHE_NAME = 'openpark-offline-v75-restored-master';
 const PRECACHE_ASSETS = [
   '/favicon.ico',
   '/app/',

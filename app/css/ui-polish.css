@@ -4137,6 +4137,42 @@ body.theme-outletbuddy .btn-nearby-search:hover {
   box-shadow: 0 4px 20px rgba(92, 225, 166, 0.3) !important;
 }
 
+body.theme-outletbuddy #sidebar .category-carousel-wrapper {
+  display: block !important;
+  margin: 4px 0 !important;
+}
+
+body.theme-outletbuddy .category-carousel-wrapper .filter-chip-row {
+  display: flex !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 2px 14px 4px 0 !important;
+}
+
+body.theme-outletbuddy .category-carousel-wrapper .filter-chip-row::-webkit-scrollbar {
+  display: none !important;
+}
+
+body.theme-outletbuddy #explore-filter-chips {
+  display: flex !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 4px 16px 8px 0 !important;
+}
+
+body.theme-outletbuddy #explore-filter-chips::-webkit-scrollbar {
+  display: none !important;
+}
+
+body.theme-outletbuddy .copilot-quick-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 10px !important;
+}
+
 body.theme-outletbuddy .category-carousel-wrapper .chip-btn,
 body.theme-outletbuddy #explore-filter-chips .chip-btn {
   background: #202020 !important;
@@ -4757,8 +4793,9 @@ body.theme-outletbuddy .welcome-dest-card:hover {
 
 @media (min-width: 900px) {
   .ob-floating-popover-card {
-    top: 30px;
-    left: 404px;
+    top: 84px !important;
+    left: 488px !important;
+    z-index: 1050 !important;
   }
 }
 

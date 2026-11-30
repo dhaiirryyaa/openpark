@@ -365,6 +365,13 @@
     },
 
     renderSidebarStores(list = this.stores) {
+      if (window.UIController && window.UIController.renderLotList) {
+        const renderList = (window.STATE && window.STATE.lots && window.STATE.lots.length > 0)
+          ? window.STATE.lots
+          : list;
+        window.UIController.renderLotList(renderList);
+        return;
+      }
       const container = document.getElementById('ob-stores-list');
       if (!container) return;
 
