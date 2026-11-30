@@ -7,223 +7,216 @@
 (function (window) {
   'use strict';
 
-  // Signature stores from Dribbble shot 25108863 + prime Bengaluru hubs
+  // Premier Smart Parking Facilities across Bengaluru Core Hubs (No retail shops)
   const OUTLETBUDDY_STORES = [
     {
-      id: 'ob-adidas',
-      brand_key: 'adidas',
-      name: 'Adidas',
+      id: 'ob-mgroad',
+      brand_key: 'smart_bay',
+      name: 'MG Road & Brigade Smart Parking',
       address: 'Brigade Road, Central Hub, Bengaluru',
       lat: 12.9716,
       lon: 77.5946,
-      distance_str: '0.5 mi',
+      distance_str: '0.8 km',
       distance_km: 0.8,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 100,
-      price_tier: '$$$$$',
-      tier_level: 2, // 2 white, 3 gray
-      headline: 'The largest Adidas store in the city',
-      bullets: [
-        'Flagship collection, sportswear & exclusive footwear drops.',
-        '2 hours validated free parking for store customers.',
-        'Fast 60kW DC EV charging stations in underground garage.'
-      ],
-      free_spots: 42,
-      capacity: 120,
-      type: 'retail_flagship'
-    },
-    {
-      id: 'ob-nike',
-      brand_key: 'nike',
-      name: 'Nike',
-      address: 'Indiranagar 100ft Road, Bengaluru',
-      lat: 12.9735,
-      lon: 77.6010,
-      distance_str: '0.7 mi',
-      distance_km: 1.1,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 80,
-      price_tier: '$$$$$',
-      tier_level: 2,
-      headline: 'Nike Running Experience & Innovation Hub',
-      bullets: [
-        'Complete Pegasus & Alphafly running gait trial track.',
-        'Dedicated surface parking bays with valet concierge.',
-        'Digital self-checkout and instant locker pickup.'
-      ],
-      free_spots: 18,
-      capacity: 80,
-      type: 'retail_flagship'
-    },
-    {
-      id: 'ob-puma',
-      brand_key: 'puma',
-      name: 'Puma',
-      address: 'MG Road Promenade, Bengaluru',
-      lat: 12.9690,
-      lon: 77.5985,
-      distance_str: '0.3 mi',
-      distance_km: 0.5,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 100,
-      price_tier: '$$$$$',
-      tier_level: 2,
-      headline: 'Puma Nitro Performance Lab & Lifestyle Center',
-      bullets: [
-        'Motorsport & speed-performance footwear laboratory.',
-        'Complimentary customer parking in basement B1.',
-        'Wheelchair accessible with elevator connection.'
-      ],
-      free_spots: 26,
-      capacity: 90,
-      type: 'retail_flagship'
-    },
-    {
-      id: 'ob-underarmour',
-      brand_key: 'underarmour',
-      name: 'Under Armour',
-      address: 'Lavelle Road Corner, Bengaluru',
-      lat: 12.9702,
-      lon: 77.5920,
-      distance_str: '0.2 mi',
-      distance_km: 0.3,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 80,
-      price_tier: '$$$$$',
-      tier_level: 3,
-      headline: 'Under Armour Athlete Training Apparel Hub',
-      bullets: [
-        'Curry Brand & Project Rock athlete gear center.',
-        'Reserved commercial delivery and customer EV bays.',
-        'Contactless barrier gates with automatic plate recognition.'
-      ],
-      free_spots: 14,
-      capacity: 65,
-      type: 'retail_flagship'
-    },
-    {
-      id: 'ob-timberland',
-      brand_key: 'timberland',
-      name: 'Timberland',
-      address: 'Church Street Walking Street, Bengaluru',
-      lat: 12.9675,
-      lon: 77.5935,
-      distance_str: '0.4 mi',
-      distance_km: 0.6,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 80,
-      price_tier: '$$$$$',
-      tier_level: 3,
-      headline: 'Timberland Heritage Boots & Outdoor Outpost',
-      bullets: [
-        'Yellow Boot customization and leather care station.',
-        'Shaded ground-level parking lot with security patrol.',
-        '15-minute free grace period for quick customer pickups.'
-      ],
-      free_spots: 31,
-      capacity: 75,
-      type: 'retail_flagship'
-    },
-    {
-      id: 'ob-ea7',
-      brand_key: 'ea7',
-      name: 'EA7 Emporio Armani',
-      address: 'UB City Collection, Vittal Mallya Road',
-      lat: 12.9780,
-      lon: 77.5910,
-      distance_str: '2.1 mi',
-      distance_km: 3.4,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 95,
-      price_tier: '$$$$$',
-      tier_level: 4,
-      headline: 'EA7 Luxury Sportswear & VIP Valet Lounge',
-      bullets: [
-        'Italian designer athletic wear & private fitting salons.',
-        'VIP valet drop-off directly at store entrance.',
-        'Secure underground parking with CCTV monitoring.'
-      ],
-      free_spots: 55,
+      status_label: 'Available • 68 open bays',
+      hours: 'Open 24/7',
+      score: 98,
+      price_tier: '₹40/hr',
+      price_car: '₹40/hr',
+      free_spots: 68,
       capacity: 150,
-      type: 'luxury_retail'
+      type: 'multilevel',
+      headline: 'Multi-Level Smart Garage & EV Fast Hub',
+      bullets: [
+        'Ultrasonic bay sensors with digital floor guidance.',
+        'Dedicated fast 60kW DC EV charging stations.',
+        'Fastag and UPI automated contactless exit.'
+      ]
     },
     {
-      id: 'ob-converse',
-      brand_key: 'converse',
-      name: 'Converse',
-      address: 'Commercial Street, Tasker Town, Bengaluru',
-      lat: 12.9650,
-      lon: 77.6040,
-      distance_str: '2.5 mi',
-      distance_km: 4.0,
-      status_label: "Open 'til 6pm",
-      hours: "Open 'til 6pm",
-      score: 80,
-      price_tier: '$$$$$',
-      tier_level: 2,
-      headline: 'Converse Chuck Taylor Customization Street Lab',
+      id: 'ob-garuda',
+      brand_key: 'garage',
+      name: 'Garuda Mall Multi-Tier Deck',
+      address: 'Magrath Road, Ashok Nagar, Bengaluru',
+      lat: 12.9702,
+      lon: 77.6095,
+      distance_str: '1.2 km',
+      distance_km: 1.2,
+      status_label: 'Available • 126 open bays',
+      hours: 'Open 24/7',
+      score: 95,
+      price_tier: '₹50/hr',
+      price_car: '₹50/hr',
+      free_spots: 126,
+      capacity: 300,
+      type: 'multilevel',
+      headline: 'Multi-Tier Covered Parking & Valet Concierge',
       bullets: [
-        'Custom sneaker embroidery & print laboratory.',
-        'Multi-level garage nearby with 120 vacant bays.',
-        'Covered bicycle racks & scooter charging ports.'
-      ],
-      free_spots: 60,
-      capacity: 180,
-      type: 'retail_flagship'
+        '3 subterranean levels with CCTV surveillance.',
+        'Direct indoor elevator access to retail & dining.',
+        'Pre-booking available via OpenPark smart app.'
+      ]
     },
     {
       id: 'ob-ubcity',
-      brand_key: 'ubcity',
-      name: 'UB City Luxury Deck',
+      brand_key: 'garage',
+      name: 'UB City Luxury Multi-Level Garage',
       address: '24 Vittal Mallya Road, Bengaluru',
       lat: 12.9719,
       lon: 77.5958,
-      distance_str: '0.1 mi',
-      distance_km: 0.2,
-      status_label: 'Open 24/7',
+      distance_str: '0.9 km',
+      distance_km: 0.9,
+      status_label: 'Available • 78 open bays',
       hours: 'Open 24/7',
-      score: 98,
-      price_tier: '$$$$$',
-      tier_level: 4,
-      headline: 'Premier Covered Multi-Level Automated Parking',
+      score: 99,
+      price_tier: '₹60/hr',
+      price_car: '₹60/hr',
+      free_spots: 78,
+      capacity: 250,
+      type: 'multilevel',
+      headline: 'Executive Undercover Parking & Supercharging Plaza',
       bullets: [
-        '600+ multi-tier covered bays with real-time sensors.',
-        '12 ultra-fast 120kW DC charging bays on Level P2.',
-        'Direct air-conditioned mall and dining bridge access.'
-      ],
-      free_spots: 142,
-      capacity: 650,
-      type: 'multilevel'
+        'Premium automated guidance system with space indicators.',
+        'Tesla & Type-2 EV charging bays on B1 level.',
+        'Professional valet attendants and 24/7 security patrol.'
+      ]
+    },
+    {
+      id: 'ob-church',
+      brand_key: 'smart_bay',
+      name: 'Church Street Smart Parking Bays',
+      address: 'Church Street, Shantala Nagar, Bengaluru',
+      lat: 12.9748,
+      lon: 77.6052,
+      distance_str: '1.4 km',
+      distance_km: 1.4,
+      status_label: 'Available • 34 open bays',
+      hours: '8:00 AM - 11:30 PM',
+      score: 92,
+      price_tier: '₹30/hr',
+      price_car: '₹30/hr',
+      free_spots: 34,
+      capacity: 90,
+      type: 'surface',
+      headline: 'Curbside In-Ground Sensor Bays',
+      bullets: [
+        'In-ground IoT magnetic vehicle detection sensors.',
+        'Designated bays for quick stops and pick-ups.',
+        'Pay-by-app with real-time countdown timer.'
+      ]
+    },
+    {
+      id: 'ob-comm',
+      brand_key: 'garage',
+      name: 'Commercial Street Underground Garage',
+      address: 'Tasker Town, Shivaji Nagar, Bengaluru',
+      lat: 12.9822,
+      lon: 77.6083,
+      distance_str: '1.8 km',
+      distance_km: 1.8,
+      status_label: 'Filling up • 24 open bays',
+      hours: '7:00 AM - 11:00 PM',
+      score: 88,
+      price_tier: '₹40/hr',
+      price_car: '₹40/hr',
+      free_spots: 24,
+      capacity: 160,
+      type: 'underground',
+      headline: 'Underground Civic Parking Structure',
+      bullets: [
+        'Underground shelter protecting vehicles from weather.',
+        'Two-wheeler and four-wheeler designated parking wings.',
+        'Security guards and automated ticket dispensers.'
+      ]
+    },
+    {
+      id: 'ob-indiranagar',
+      brand_key: 'ev',
+      name: 'Indiranagar 100ft Road EV Hub',
+      address: '100 Feet Road, HAL 2nd Stage, Bengaluru',
+      lat: 12.9735,
+      lon: 77.6410,
+      distance_str: '2.5 km',
+      distance_km: 2.5,
+      status_label: 'Available • 45 open bays',
+      hours: 'Open 24/7',
+      score: 94,
+      price_tier: '₹40/hr',
+      price_car: '₹40/hr',
+      free_spots: 45,
+      capacity: 110,
+      type: 'ev',
+      has_ev: true,
+      headline: 'Fast EV Hub & Surface Parking Plaza',
+      bullets: [
+        '12 dedicated high-output EV charging bays.',
+        'Well-lit asphalt surface lot with wide turning lanes.',
+        'Real-time bay occupancy synced to OpenPark telemetry.'
+      ]
+    },
+    {
+      id: 'ob-koramangala',
+      brand_key: 'multilevel',
+      name: 'Koramangala 80ft Road Parking Deck',
+      address: '80 Feet Road, 4th Block, Koramangala, Bengaluru',
+      lat: 12.9352,
+      lon: 77.6245,
+      distance_str: '4.2 km',
+      distance_km: 4.2,
+      status_label: 'Available • 52 open bays',
+      hours: 'Open 24/7',
+      score: 96,
+      price_tier: '₹40/hr',
+      price_car: '₹40/hr',
+      free_spots: 52,
+      capacity: 180,
+      type: 'multilevel',
+      headline: 'Multi-Level Tech Corridor Parking Plaza',
+      bullets: [
+        'Spacious 4-story facility serving Koramangala dining hub.',
+        'Covered ramp access with license plate recognition.',
+        'Bicycle & EV bike battery swap station.'
+      ]
+    },
+    {
+      id: 'ob-cunningham',
+      brand_key: 'valet',
+      name: 'Cunningham Road Automated Valet Bay',
+      address: 'Cunningham Road, Vasanth Nagar, Bengaluru',
+      lat: 12.9858,
+      lon: 77.5938,
+      distance_str: '1.6 km',
+      distance_km: 1.6,
+      status_label: 'Available • 38 open bays',
+      hours: '7:00 AM - 12:00 AM',
+      score: 97,
+      price_tier: '₹50/hr',
+      price_car: '₹50/hr',
+      free_spots: 38,
+      capacity: 85,
+      type: 'valet',
+      headline: 'Automated Rotary Stack & Valet Drop',
+      bullets: [
+        'Automated mechanical puzzle parking system.',
+        'Valet concierge for effortless drop-off and pickup.',
+        '100% covered and secure against theft & damage.'
+      ]
     }
   ];
 
-  // Precise brand avatars matching the Dribbble artwork
+  // Sleek parking medallions matching the luxury dark charcoal & mint aesthetic
   function getBrandAvatarSvg(brandKey) {
     switch (brandKey) {
-      case 'adidas':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 18h3.8L3.2 13.5H1zM8 18h3.8L7.8 8.5H5.1zM14 18h3.8L12.8 3.5h-2.8z" fill="#000000"/></svg>`;
-      case 'nike':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M21.7 5.3c-4.5 2.8-9.4 7.2-12.8 11.2-1.8 2.1-3.6 4.4-4.8 4.5-.7 0-1.2-.4-1.1-1.3.3-2.1 2.5-5.6 5.8-8.9C12.4 7.2 16.8 5 21.7 5.3z" fill="#111827"/></svg>`;
-      case 'puma':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><path fill="#000000" d="M18.8 8.2c-.3-.5-.8-.8-1.4-.8-1.1 0-2.2.6-2.9 1.5-.7.9-1.1 2.1-1.1 3.3 0 .4.1.8.2 1.2-1.2-.6-2.6-1-4.1-1-2.8 0-5.3 1.4-6.8 3.6l1.6 1c1.2-1.8 3.1-2.8 5.2-2.8 1.4 0 2.7.4 3.7 1.1l.6.4.4-.6c.7-1.1 1.9-1.8 3.2-1.8.8 0 1.5.3 2 .8l1.4-1.4c-.9-1-2.1-1.6-3.4-1.6z"/><circle cx="16" cy="6" r="1.5" fill="#000000"/></svg>`;
-      case 'underarmour':
-        return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round"><path d="M7 6v6a5 5 0 0 0 10 0V6"/><path d="M17 18v-6a5 5 0 0 0-10 0v6"/></svg>`;
-      case 'timberland':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><path fill="#1c1917" d="M12 2a4 4 0 0 0-4 4c0 .3.03.6.1.9A3.5 3.5 0 0 0 5 10c0 1.5 1 2.8 2.4 3.2v3.8h2.3V14h4.6v3h2.3v-3.8c1.4-.4 2.4-1.7 2.4-3.2 0-1.6-1.1-3-2.6-3.4.1-.3.1-.6.1-.9a4 4 0 0 0-4-4h-2.5z"/></svg>`;
-      case 'ea7':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><text x="12" y="16" font-size="9" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="0.5">EA7</text></svg>`;
-      case 'converse':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffffff" stroke-width="1.8"/><polygon points="12 4 14.5 9 20 9.8 16 13.7 17 19.2 12 16.5 7 19.2 8 13.7 4 9.8 9.5 9 12 4" fill="#ffffff"/></svg>`;
-      case 'ubcity':
-        return `<svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12 2 2 9 12 22 22 9 12 2" fill="#60a5fa" stroke="#ffffff" stroke-width="1.2"/></svg>`;
+      case 'ev':
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#5ce1a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#5ce1a6"/></svg>`;
+      case 'garage':
+      case 'multilevel':
+      case 'covered':
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#5ce1a6" stroke-width="2.2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h6M9 14h6M9 18h6"/></svg>`;
+      case 'valet':
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f59e0b" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/><path d="m18.5 4.5 3 3"/></svg>`;
       default:
-        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4.5a3.5 3.5 0 0 1 0 7H9"/></svg>`;
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#5ce1a6" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 17V7h4.5a3.5 3.5 0 0 1 0 7H9" stroke-width="2.5"/></svg>`;
     }
   }
 
@@ -232,7 +225,7 @@
   }
 
   const OutletBuddyEngine = {
-    selectedStoreId: 'ob-adidas',
+    selectedStoreId: 'ob-mgroad',
     stores: OUTLETBUDDY_STORES,
     isInitialized: false,
     getBrandAvatarSvg,
@@ -259,7 +252,7 @@
       this.bindControls();
       this.renderSidebarStores();
 
-      // Automatically render map markers and select default store (Adidas as featured in Dribbble shot)
+      // Automatically render map markers and select default parking facility (MG Road & Brigade Smart Parking)
       const renderAndSelect = () => {
         if (window.MapEngine && window.MapEngine.renderLotMarkers && window.STATE) {
           window.MapEngine.renderLotMarkers(window.STATE.lots);
@@ -430,12 +423,13 @@
 
     selectStore(storeId, flyMap = true) {
       this.selectedStoreId = storeId;
-      const store = this.stores.find(s => s.id === storeId) || this.stores[0];
+      const allLots = (window.STATE && Array.isArray(window.STATE.lots)) ? window.STATE.lots : [];
+      const store = allLots.find(s => String(s.id) === String(storeId)) || this.stores.find(s => String(s.id) === String(storeId)) || this.stores[0];
       if (!store) return;
 
       // Update active card styling
       document.querySelectorAll('.ob-store-card, .lot-card').forEach(c => {
-        const matches = (c.dataset.storeId === storeId || c.dataset.lotId === String(storeId));
+        const matches = (c.dataset.storeId === String(storeId) || c.dataset.lotId === String(storeId));
         c.classList.toggle('is-active-selected', matches);
         c.classList.toggle('is-selected', matches);
       });
@@ -447,16 +441,20 @@
 
       // Smooth camera fly - offset longitude slightly west so store pin is framed in the right map canvas, completely clear of the floating popover card
       if (flyMap && window.MapEngine && window.MapEngine.map) {
-        const offsetLon = window.innerWidth >= 900 ? (store.lon - 0.0032) : store.lon;
-        const offsetLat = window.innerWidth >= 900 ? (store.lat - 0.0006) : store.lat;
-        window.MapEngine.map.flyTo({
-          center: [offsetLon, offsetLat],
-          zoom: 15.8,
-          pitch: 30,
-          bearing: 0,
-          speed: 0.9,
-          essential: true
-        });
+        const lonVal = Number(store.lon !== undefined ? store.lon : store.lng);
+        const latVal = Number(store.lat);
+        if (Number.isFinite(lonVal) && Number.isFinite(latVal)) {
+          const offsetLon = window.innerWidth >= 900 ? (lonVal - 0.0032) : lonVal;
+          const offsetLat = window.innerWidth >= 900 ? (latVal - 0.0006) : latVal;
+          window.MapEngine.map.flyTo({
+            center: [offsetLon, offsetLat],
+            zoom: 15.8,
+            pitch: 30,
+            bearing: 0,
+            speed: 0.9,
+            essential: true
+          });
+        }
       }
 
       // Render glowing mint green route line
@@ -470,11 +468,12 @@
       if (!window.MapEngine || !window.MapEngine.map) return;
       const map = window.MapEngine.map;
 
-      // Synthesize smooth street route polyline to store
+      // Synthesize smooth street route polyline to store/lot
       const startLng = 77.5900;
       const startLat = 12.9680;
-      const endLng = store.lon;
-      const endLat = store.lat;
+      const endLng = Number(store.lon !== undefined ? store.lon : store.lng);
+      const endLat = Number(store.lat);
+      if (!Number.isFinite(endLng) || !Number.isFinite(endLat)) return;
 
       // Realistic street polyline dogleg
       const midLng = (startLng + endLng) / 2;
@@ -540,51 +539,58 @@
       }
     },
 
-    showDetailPopover(store) {
+    showDetailPopover(lot) {
       const popover = document.getElementById('outletbuddy-popover');
-      if (!popover || !store) return;
+      if (!popover || !lot) return;
+
+      const nameLower = (lot.name || '').toLowerCase();
+      let brandKey = lot.brand_key || 'parking';
+      if (!lot.brand_key) {
+        if (lot.has_ev || nameLower.includes('ev')) brandKey = 'ev';
+        else if (lot.type === 'multilevel' || lot.type === 'underground' || /garage|deck|mall/i.test(nameLower)) brandKey = 'garage';
+        else if (/valet/i.test(nameLower)) brandKey = 'valet';
+      }
 
       const avatarBox = document.getElementById('ob-popover-avatar');
       if (avatarBox) {
-        avatarBox.className = `ob-card-avatar ${getAvatarClass(store.brand_key)}`;
-        avatarBox.innerHTML = getBrandAvatarSvg(store.brand_key);
+        avatarBox.className = `ob-card-avatar ${getAvatarClass(brandKey)}`;
+        avatarBox.innerHTML = getBrandAvatarSvg(brandKey);
       }
 
       const titleEl = document.getElementById('ob-popover-title');
-      if (titleEl) titleEl.innerText = store.name;
+      if (titleEl) titleEl.innerText = lot.name || 'Smart Parking';
 
       const distEl = document.getElementById('ob-popover-dist');
-      if (distEl) distEl.innerText = store.distance_str;
+      if (distEl) distEl.innerText = lot.distance_str || (lot.distance_km ? `${lot.distance_km} km` : '0.8 km');
 
       const statusEl = document.getElementById('ob-popover-status');
-      if (statusEl) statusEl.innerText = store.status_label;
+      if (statusEl) statusEl.innerText = lot.status_label || `${lot.status || 'Available'} • ${lot.free_spots || 42} open bays`;
 
       const scoreEl = document.getElementById('ob-popover-score');
-      if (scoreEl) scoreEl.innerText = store.score;
+      if (scoreEl) scoreEl.innerText = lot.score || 98;
 
       const hoursEl = document.getElementById('ob-popover-hours');
-      if (hoursEl) hoursEl.innerText = store.hours;
+      if (hoursEl) hoursEl.innerText = lot.hours || 'Open 24/7';
 
       const tierEl = document.getElementById('ob-popover-tier');
       if (tierEl) {
-        const activeCount = store.tier_level || 2;
-        let tierHtml = '<span style="font-size: 13px;">👜</span> ';
-        for (let i = 0; i < 5; i++) {
-          if (i < activeCount) {
-            tierHtml += '<span class="active-tier">$</span>';
-          } else {
-            tierHtml += '<span class="muted-tier">$</span>';
-          }
-        }
-        tierEl.innerHTML = tierHtml;
+        const rateText = lot.price_car ? `${String(lot.price_car).replace('/hr', '').replace('/h', '')}/hr` : '₹40/hr';
+        tierEl.innerHTML = `<span style="font-size: 13px;">🅿️</span> <span style="font-weight:700; color:#5ce1a6; font-size:12px;">${rateText}</span>`;
       }
 
       const headEl = document.getElementById('ob-popover-headline');
-      if (headEl) headEl.innerText = store.headline;
+      if (headEl) headEl.innerText = lot.headline || `${lot.name} • Smart Bay Guidance`;
 
       const bulletsEl = document.getElementById('ob-popover-bullets');
-      if (bulletsEl && Array.isArray(store.bullets)) {
-        bulletsEl.innerHTML = store.bullets.map(b => `<li>${b}</li>`).join('');
+      if (bulletsEl) {
+        const free = lot.free_spots || 42;
+        const total = lot.capacity || 100;
+        const bullets = Array.isArray(lot.bullets) && lot.bullets.length > 0 ? lot.bullets : [
+          `${free} of ${total} bays vacant and monitored in real-time.`,
+          `${lot.has_ev || brandKey === 'ev' ? 'Fast DC EV charging stations available on site.' : 'Spacious designated bays for 4-wheelers & two-wheelers.'}`,
+          `Fastag & UPI contactless automated exit enabled.`
+        ];
+        bulletsEl.innerHTML = bullets.map(b => `<li>${b}</li>`).join('');
       }
 
       popover.classList.add('is-visible');

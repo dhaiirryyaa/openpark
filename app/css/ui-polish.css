@@ -4658,48 +4658,36 @@ body.theme-outletbuddy .welcome-dest-card:hover {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-.ob-avatar-adidas { background: #ffffff; color: #000000; }
-.ob-avatar-nike { background: #fbcfe8; color: #111827; }
-.ob-avatar-puma { background: #ffffff; color: #000000; }
-.ob-avatar-underarmour { background: #ffffff; color: #000000; }
-.ob-avatar-timberland { background: #eab308; color: #1c1917; }
-.ob-avatar-ea7 { background: #18181b; color: #ffffff; }
-.ob-avatar-converse { background: #111827; color: #f9fafb; }
-.ob-avatar-ubcity { background: #0f172a; color: #ffffff; }
-.ob-avatar-parking { background: #0071e3; color: #ffffff; }
-.ob-avatar-ev { background: #10b981; color: #ffffff; }
-
-/* Force SVG fill visibility on brand medallions */
-.ob-avatar-timberland svg path {
-  fill: #1c1917 !important;
+.ob-avatar-parking {
+  background: #202020 !important;
+  border: 1.5px solid rgba(92, 225, 166, 0.5) !important;
+  color: #5ce1a6 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
 }
-
-.ob-avatar-ubcity svg polygon {
-  fill: #60a5fa !important;
-  stroke: #ffffff !important;
-  stroke-width: 1.5 !important;
+.ob-avatar-ev {
+  background: #14271f !important;
+  border: 1.5px solid #5ce1a6 !important;
+  color: #5ce1a6 !important;
+  box-shadow: 0 0 14px rgba(92, 225, 166, 0.35) !important;
 }
-
-.ob-avatar-converse svg polygon {
-  fill: #ffffff !important;
+.ob-avatar-garage,
+.ob-avatar-multilevel {
+  background: #202020 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  color: #5ce1a6 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
 }
-
-.ob-avatar-converse svg circle {
-  stroke: #ffffff !important;
+.ob-avatar-valet {
+  background: #272218 !important;
+  border: 1.5px solid #f59e0b !important;
+  color: #f59e0b !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.25) !important;
 }
-
-.ob-avatar-puma svg path,
-.ob-avatar-puma svg circle {
-  fill: #000000 !important;
-}
-
-.ob-avatar-ea7 svg text {
-  fill: #ffffff !important;
-  font-weight: 900 !important;
-}
-
-.ob-avatar-underarmour svg path {
-  stroke: #000000 !important;
+.ob-avatar-smart_bay {
+  background: #18222b !important;
+  border: 1.5px solid #38bdf8 !important;
+  color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
 }
 
 .ob-card-body {
