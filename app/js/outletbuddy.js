@@ -264,6 +264,9 @@
         if (window.MapEngine && window.MapEngine.renderLotMarkers && window.STATE) {
           window.MapEngine.renderLotMarkers(window.STATE.lots);
         }
+        if (window.UIController && window.UIController.renderLotList && window.STATE) {
+          window.UIController.renderLotList(window.STATE.lots);
+        }
         const defaultStore = this.stores[0];
         if (defaultStore) {
           this.selectStore(defaultStore.id, true);
@@ -424,8 +427,10 @@
       if (!store) return;
 
       // Update active card styling
-      document.querySelectorAll('.ob-store-card').forEach(c => {
-        c.classList.toggle('is-active-selected', c.dataset.storeId === storeId);
+      document.querySelectorAll('.ob-store-card, .lot-card').forEach(c => {
+        const matches = (c.dataset.storeId === storeId || c.dataset.lotId === String(storeId));
+        c.classList.toggle('is-active-selected', matches);
+        c.classList.toggle('is-selected', matches);
       });
 
       // Update map markers

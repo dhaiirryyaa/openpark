@@ -3992,22 +3992,37 @@ body.night-vision-tactical {
   --ob-text-muted: #6b7280;
 }
 
-/* Desktop Split Layout (OutletBuddy) */
+/* Desktop Floating Deck Layout (OutletBuddy) */
+body.theme-outletbuddy {
+  --apple-blue: #5ce1a6 !important;
+  --apple-green: #5ce1a6 !important;
+  --apple-indigo: #4ecdc4 !important;
+  --apple-teal: #5ce1a6 !important;
+  --glass-bg: rgba(22, 22, 22, 0.94) !important;
+  --glass-border-color: rgba(255, 255, 255, 0.10) !important;
+  --bg-dark: #161616 !important;
+  --bg-card: #202020 !important;
+  --text-primary: #f5f5f5 !important;
+  --text-secondary: #9ca3af !important;
+  --color-brand-primary: #5ce1a6 !important;
+  --status-available: #5ce1a6 !important;
+}
+
 @media (min-width: 900px) {
   body.theme-outletbuddy #sidebar.studio-deck {
     position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    width: 380px !important;
-    max-width: 380px !important;
-    height: 100vh !important;
-    max-height: 100vh !important;
+    left: 24px !important;
+    top: 80px !important;
+    bottom: 24px !important;
+    width: 440px !important;
+    max-width: calc(100vw - 48px) !important;
+    height: auto !important;
+    max-height: calc(100vh - 104px) !important;
     background: #161616 !important;
-    border-right: 1px solid #282828 !important;
-    border-radius: 0 !important;
-    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.5) !important;
-    z-index: 99 !important;
+    border: 1px solid #282828 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+    z-index: 1000 !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 0 !important;
@@ -4016,47 +4031,365 @@ body.night-vision-tactical {
     visibility: visible !important;
     opacity: 1 !important;
   }
+}
 
-  /* In OutletBuddy mode, hide clutter and focus purely on OutletBuddy navigation experience */
-  body.theme-outletbuddy #top-command-island,
-  body.theme-outletbuddy .sidebar-header.deck-header,
-  body.theme-outletbuddy #btn-restore-deck,
-  body.theme-outletbuddy #parking-drawer,
-  body.theme-outletbuddy #btn-recenter-nav,
-  body.theme-outletbuddy #parking-hud,
-  body.theme-outletbuddy #btn-pull-control-center,
-  body.theme-outletbuddy #welcome-overlay,
-  body.theme-outletbuddy .dynamic-island-nav,
-  body.theme-outletbuddy #btn-show-deck,
-  body.theme-outletbuddy .ai-copilot-card,
-  body.theme-outletbuddy .sidebar-drag-handle,
-  body.theme-outletbuddy #explore-sort-bar,
-  body.theme-outletbuddy #map-legend-pill,
-  body.theme-outletbuddy #gps-lost-banner {
-    display: none !important;
-  }
+body.theme-outletbuddy #sidebar.studio-deck {
+  background: #161616 !important;
+}
 
-  body.theme-outletbuddy .sidebar-views {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    min-height: 0 !important;
-  }
+/* Hide duplicate OutletBuddy-only header elements since deck-header and top-command-island provide full controls */
+body.theme-outletbuddy .ob-header-bar,
+body.theme-outletbuddy .ob-search-container,
+body.theme-outletbuddy .ob-filter-strip {
+  display: none !important;
+}
 
-  body.theme-outletbuddy #view-explore {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    min-height: 0 !important;
-    gap: 0 !important;
-  }
+/* Ensure top command island, deck header, drawer, and all options are visible and beautifully themed */
+body.theme-outletbuddy #top-command-island {
+  display: flex !important;
+  background: rgba(22, 22, 22, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
 
-  body.theme-outletbuddy #ob-stores-list {
-    flex: 1 1 auto !important;
-    overflow-y: auto !important;
-  }
+body.theme-outletbuddy .island-search-input {
+  background: #202020 !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #2e2e2e !important;
+}
+
+body.theme-outletbuddy .island-search-input:focus {
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 0 0 2px rgba(92, 225, 166, 0.25) !important;
+}
+
+body.theme-outletbuddy .island-btn-go {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  box-shadow: 0 2px 10px rgba(92, 225, 166, 0.35) !important;
+}
+
+body.theme-outletbuddy .island-status-pill {
+  background: rgba(92, 225, 166, 0.12) !important;
+  color: #5ce1a6 !important;
+  border: 1px solid rgba(92, 225, 166, 0.25) !important;
+}
+
+body.theme-outletbuddy .island-status-pill .island-gps-dot {
+  background: #5ce1a6 !important;
+  box-shadow: 0 0 8px #5ce1a6 !important;
+}
+
+body.theme-outletbuddy .island-quick-chips .chip-btn {
+  background: #222222 !important;
+  color: #9ca3af !important;
+  border: 1px solid #333333 !important;
+}
+
+body.theme-outletbuddy .island-quick-chips .chip-btn:hover {
+  background: #2a2a2a !important;
+  color: #f5f5f5 !important;
+}
+
+body.theme-outletbuddy .island-quick-chips .chip-btn.active {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  font-weight: 700 !important;
+  border-color: #5ce1a6 !important;
+}
+
+/* Sidebar header & Switcher Tabs */
+body.theme-outletbuddy .sidebar-header.deck-header {
+  display: flex !important;
+  flex-direction: column !important;
+  background: #161616 !important;
+  border-bottom: 1px solid #282828 !important;
+  padding: 16px 18px 12px !important;
+  gap: 12px !important;
+}
+
+body.theme-outletbuddy .segmented-control {
+  background: #202020 !important;
+  border: 1px solid #2d2d2d !important;
+}
+
+body.theme-outletbuddy .segmented-tab {
+  color: #9ca3af !important;
+}
+
+body.theme-outletbuddy .segmented-tab.active {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(92, 225, 166, 0.35) !important;
+}
+
+body.theme-outletbuddy .btn-nearby-search {
+  background: rgba(92, 225, 166, 0.08) !important;
+  border: 1px solid rgba(92, 225, 166, 0.35) !important;
+  color: #5ce1a6 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.theme-outletbuddy .btn-nearby-search:hover {
+  background: rgba(92, 225, 166, 0.16) !important;
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 4px 20px rgba(92, 225, 166, 0.3) !important;
+}
+
+body.theme-outletbuddy .category-carousel-wrapper .chip-btn,
+body.theme-outletbuddy #explore-filter-chips .chip-btn {
+  background: #202020 !important;
+  border: 1px solid #2d2d2d !important;
+  color: #9ca3af !important;
+}
+
+body.theme-outletbuddy .category-carousel-wrapper .chip-btn:hover,
+body.theme-outletbuddy #explore-filter-chips .chip-btn:hover {
+  background: #262626 !important;
+  color: #f5f5f5 !important;
+  border-color: #383838 !important;
+}
+
+body.theme-outletbuddy .category-carousel-wrapper .chip-btn.active,
+body.theme-outletbuddy #explore-filter-chips .chip-btn.active {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  border-color: #5ce1a6 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 10px rgba(92, 225, 166, 0.3) !important;
+}
+
+/* Explore Sort Bar */
+body.theme-outletbuddy .explore-sort-bar {
+  display: flex !important;
+  background: transparent !important;
+  border-bottom: 1px solid #262626 !important;
+  padding: 8px 18px !important;
+}
+
+body.theme-outletbuddy .explore-sort-label {
+  color: #9ca3af !important;
+}
+
+body.theme-outletbuddy .explore-sort-chip {
+  background: #202020 !important;
+  border: 1px solid #2d2d2d !important;
+  color: #9ca3af !important;
+}
+
+body.theme-outletbuddy .explore-sort-chip.active {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  border-color: #5ce1a6 !important;
+  font-weight: 700 !important;
+}
+
+/* AI Copilot Card */
+body.theme-outletbuddy .ai-copilot-card {
+  display: flex !important;
+  flex-direction: column !important;
+  background: #202020 !important;
+  border: 1px solid #282828 !important;
+  border-radius: 18px !important;
+  margin: 12px 18px 6px !important;
+  padding: 12px 14px !important;
+}
+
+body.theme-outletbuddy .copilot-input-field {
+  background: #262626 !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #333333 !important;
+}
+
+body.theme-outletbuddy .copilot-input-field:focus {
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 0 0 2px rgba(92, 225, 166, 0.25) !important;
+}
+
+body.theme-outletbuddy .copilot-send-btn {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+}
+
+body.theme-outletbuddy .copilot-chip {
+  background: #262626 !important;
+  color: #9ca3af !important;
+  border: 1px solid #333333 !important;
+}
+
+body.theme-outletbuddy .copilot-chip:hover {
+  background: #303030 !important;
+  color: #f5f5f5 !important;
+  border-color: #5ce1a6 !important;
+}
+
+/* Parking lots & store cards */
+body.theme-outletbuddy .sidebar-views {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+
+body.theme-outletbuddy #view-explore {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+  padding: 12px 18px 24px !important;
+}
+
+body.theme-outletbuddy .lot-card {
+  background: #202020 !important;
+  border: 1px solid #282828 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+  padding: 14px 16px !important;
+  transition: all 0.2s ease !important;
+}
+
+body.theme-outletbuddy .lot-card:hover {
+  background: #252525 !important;
+  border-color: #383838 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.theme-outletbuddy .lot-card.is-selected {
+  background: #242424 !important;
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 0 0 1px #5ce1a6, 0 8px 28px rgba(92, 225, 166, 0.25) !important;
+}
+
+body.theme-outletbuddy .lot-title {
+  color: #f5f5f5 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-outletbuddy .lot-addr-sub {
+  color: #9ca3af !important;
+}
+
+body.theme-outletbuddy .lot-go-btn {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  border: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 10px rgba(92, 225, 166, 0.35) !important;
+  transition: all 0.2s ease !important;
+}
+
+body.theme-outletbuddy .lot-go-btn:hover {
+  background: #4ed999 !important;
+  box-shadow: 0 4px 16px rgba(92, 225, 166, 0.5) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.theme-outletbuddy .lot-badge-price {
+  background: #2a2a2a !important;
+  color: #e5e5e5 !important;
+  border: 1px solid #383838 !important;
+  font-weight: 600 !important;
+}
+
+body.theme-outletbuddy .lot-badge-pill.ev-pill {
+  background: rgba(92, 225, 166, 0.15) !important;
+  color: #5ce1a6 !important;
+  border: 1px solid rgba(92, 225, 166, 0.35) !important;
+}
+
+body.theme-outletbuddy .lot-badge-pill.covered-pill {
+  background: #2a2a2a !important;
+  color: #d1d5db !important;
+  border: 1px solid #383838 !important;
+}
+
+body.theme-outletbuddy .lot-eta-tag {
+  background: rgba(92, 225, 166, 0.15) !important;
+  color: #5ce1a6 !important;
+}
+
+body.theme-outletbuddy .lot-meter-track {
+  background: #2a2a2a !important;
+}
+
+body.theme-outletbuddy .status-pill.status-available {
+  background: rgba(92, 225, 166, 0.14) !important;
+  color: #5ce1a6 !important;
+  border: 1px solid rgba(92, 225, 166, 0.3) !important;
+}
+
+body.theme-outletbuddy .status-pill.status-available .status-dot {
+  background: #5ce1a6 !important;
+  box-shadow: 0 0 8px #5ce1a6 !important;
+}
+
+/* Map legend & HUD */
+body.theme-outletbuddy .map-legend-pill {
+  display: flex !important;
+  background: rgba(22, 22, 22, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #f5f5f5 !important;
+}
+
+/* Apple Glass Detail Drawer */
+body.theme-outletbuddy #parking-drawer {
+  display: block !important;
+  background: rgba(22, 22, 22, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body.theme-outletbuddy .drawer-btn-primary {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  font-weight: 700 !important;
+}
+
+/* Control Center & Welcome Modal */
+body.theme-outletbuddy #welcome-overlay {
+  display: flex !important;
+}
+
+body.theme-outletbuddy .welcome-card {
+  background: #18181b !important;
+  border: 1px solid #282828 !important;
+  color: #f5f5f5 !important;
+}
+
+body.theme-outletbuddy #btn-pull-control-center {
+  display: flex !important;
+}
+
+body.theme-outletbuddy .btn-pull-notch {
+  background: #202020 !important;
+  border: 1px solid #333333 !important;
+  color: #5ce1a6 !important;
+}
+
+body.theme-outletbuddy .btn-pull-notch:hover {
+  background: #282828 !important;
+  border-color: #5ce1a6 !important;
+}
+
+body.theme-outletbuddy .btn-welcome-primary {
+  background: #5ce1a6 !important;
+  color: #121212 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-outletbuddy .welcome-dest-card {
+  background: #222222 !important;
+  border: 1px solid #2d2d2d !important;
+  color: #f5f5f5 !important;
+}
+
+body.theme-outletbuddy .welcome-dest-card:hover {
+  background: #282828 !important;
+  border-color: #5ce1a6 !important;
 }
 
 /* OutletBuddy Brand Header */

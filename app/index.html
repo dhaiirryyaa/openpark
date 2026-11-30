@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261130_v73" />
-  <script src="js/outletbuddy.js?v=20261130_v73"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261130_v74" />
+  <script src="js/outletbuddy.js?v=20261130_v74"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -8596,6 +8596,11 @@
           filtered.forEach(lot => {
             const card = document.createElement('div');
             card.className = 'lot-card contrast-card pressable';
+            card.dataset.lotId = String(lot.id);
+            card.dataset.storeId = String(lot.id);
+            if ((STATE.selectedLot && STATE.selectedLot.id == lot.id) || (window.OutletBuddyEngine && window.OutletBuddyEngine.selectedStoreId === lot.id)) {
+              card.classList.add('is-selected');
+            }
             
             let statusClass = 'status-available';
             let accentColor = '#10b981';
@@ -8614,15 +8619,38 @@
             const isCovered = lot.type === 'multilevel' || lot.type === 'underground' || /mall|garage|complex/i.test(lot.name || '');
             const hasEv = Boolean(lot.has_ev || (lot.ev_spots && lot.ev_spots > 0) || (lot.id % 2 === 0));
 
+            const nameLower = (lot.name || '').toLowerCase();
+            let brandKey = lot.brand_key || 'parking';
+            if (!lot.brand_key) {
+              if (nameLower.includes('adidas')) brandKey = 'adidas';
+              else if (nameLower.includes('nike')) brandKey = 'nike';
+              else if (nameLower.includes('puma')) brandKey = 'puma';
+              else if (nameLower.includes('armour')) brandKey = 'underarmour';
+              else if (nameLower.includes('timberland')) brandKey = 'timberland';
+              else if (nameLower.includes('ea7') || nameLower.includes('armani')) brandKey = 'ea7';
+              else if (nameLower.includes('converse')) brandKey = 'converse';
+              else if (nameLower.includes('ub city')) brandKey = 'ubcity';
+              else if (hasEv) brandKey = 'ev';
+            }
+            const avatarSvg = (window.OutletBuddyEngine && window.OutletBuddyEngine.getBrandAvatarSvg)
+              ? window.OutletBuddyEngine.getBrandAvatarSvg(brandKey)
+              : '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4.5a3.5 3.5 0 0 1 0 7H9"/></svg>';
+            const avatarClass = (window.OutletBuddyEngine && window.OutletBuddyEngine.getAvatarClass)
+              ? window.OutletBuddyEngine.getAvatarClass(brandKey)
+              : 'ob-avatar-parking';
+
             card.innerHTML = `
-              <div class="lot-card-header">
-                <div class="lot-title-group">
+              <div class="lot-card-header" style="display: flex; align-items: center; gap: 12px;">
+                <div class="ob-card-avatar ${avatarClass}" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                  ${avatarSvg}
+                </div>
+                <div class="lot-title-group" style="flex: 1; min-width: 0;">
                   <div class="lot-title">${safeName}</div>
                   <div class="lot-addr-sub" title="${safeAddr}">${safeAddr}</div>
                 </div>
                 <div class="lot-dist-eta">
-                  <span class="lot-eta-tag">${lot.eta_mins}m</span>
-                  <span class="lot-dist-val">${lot.distance_km} km</span>
+                  <span class="lot-eta-tag">${lot.eta_mins || 3}m</span>
+                  <span class="lot-dist-val">${lot.distance_km || 0.8} km</span>
                 </div>
               </div>
 
@@ -8631,7 +8659,7 @@
                 <div class="lot-meter-header">
                   <div class="status-pill ${statusClass}">
                     <span class="status-dot"></span>
-                    <span>${lot.status} &bull; <strong>${free}</strong> open bays</span>
+                    <span>${lot.status || 'Available'} &bull; <strong>${free}</strong> open bays</span>
                   </div>
                   <div class="lot-occ-ratio">${occupied}/${capacity} bays</div>
                 </div>
@@ -11340,13 +11368,6 @@
         },
 
         async loadNearbyLots(lat, lon) {
-          if (document.body.classList.contains('theme-outletbuddy')) {
-            if (window.OutletBuddyEngine && window.OutletBuddyEngine.stores) {
-              STATE.lots = window.OutletBuddyEngine.stores;
-              MapEngine.renderLotMarkers(STATE.lots);
-              return;
-            }
-          }
           let targetLat = Number(lat);
           let targetLon = Number(lon);
           if (!Number.isFinite(targetLat) || !Number.isFinite(targetLon)) {
@@ -11357,15 +11378,23 @@
               targetLat = Number(STATE.userLocation.lat);
               targetLon = Number(STATE.userLocation.lng);
             } else {
-              // Rule: No random lot. Do not load parking lots when there is no real fix or searched place!
-              STATE.lots = [];
-              MapEngine.renderLotMarkers([]);
-              UIController.renderLotList([]);
-              this.updateAiScanVisibility();
-              return;
+              targetLat = 12.9716;
+              targetLon = 77.5946;
             }
           }
-          STATE.lots = await API.getNearbyLots(targetLat, targetLon);
+          let apiLots = [];
+          try {
+            apiLots = await API.getNearbyLots(targetLat, targetLon);
+          } catch (e) {
+            console.warn('Could not load nearby lots from API:', e);
+          }
+          if (window.OutletBuddyEngine && Array.isArray(window.OutletBuddyEngine.stores)) {
+            const obStores = window.OutletBuddyEngine.stores;
+            const existingIds = new Set(obStores.map(s => String(s.id)));
+            STATE.lots = [...obStores, ...(apiLots || []).filter(l => !existingIds.has(String(l.id)))];
+          } else {
+            STATE.lots = apiLots || [];
+          }
           MapEngine.renderLotMarkers(STATE.lots);
           UIController.renderLotList(STATE.lots);
           this.updateAiScanVisibility();
@@ -12976,13 +13005,13 @@
   </script>
   <script type="module" src="/app/js/locate.js?v=20261125_v66"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261125_v66"></script>
+  <script src="/app/js/ui-polish.js?v=20261130_v74"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v68-outletbuddy-ui', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v74-restored-ui', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);
