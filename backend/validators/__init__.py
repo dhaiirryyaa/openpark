@@ -41,3 +41,7 @@ from .multimodal_validator import validate_multimodal_payload
 from .duration_validator import validate_duration_payload
 from .loading_zone_validator import validate_loading_zone_payload
 from .docking_validator import validate_docking_payload
+
+from .ev_queue_validator import validate_ev_queue_payload
+from .ventilation_validator import validate_ventilation_payload
+from .anpr_validator import validate_anpr_payload
