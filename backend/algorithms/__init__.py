@@ -51,3 +51,8 @@ from .loading_zone_forecaster import forecast_loading_bay_availability
 from .rf_attenuation import estimate_underground_rf_path_loss
 from .steering_smoothness import calculate_steering_smoothness
 from .acoustic_docking import calculate_acoustic_clearance
+
+from .ev_load_balancer import balance_ev_charger_power
+from .occupancy_ewma import smooth_occupancy_ewma
+from .garage_ventilation import evaluate_garage_ventilation
+from .anpr_glare_adjuster import adjust_anpr_confidence
