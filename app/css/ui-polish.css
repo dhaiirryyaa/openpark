@@ -5036,3 +5036,11 @@ body.theme-outletbuddy .welcome-dest-card:hover {
   box-shadow: 0 0 12px rgba(92, 225, 166, 0.35);
   pointer-events: none;
 }
+
+/* Refined Parking Card Hover Elevation Curve */
+body.theme-outletbuddy .lot-card {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              background 180ms ease,
+              border-color 220ms ease,
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
