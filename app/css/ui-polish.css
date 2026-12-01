@@ -5025,3 +5025,14 @@ body.theme-outletbuddy .welcome-dest-card:hover {
 .ob-route-mint-glow {
   filter: drop-shadow(0 0 8px rgba(92, 225, 166, 0.75));
 }
+
+/* EV Charging Map Medallion Ambient Ring */
+.ob-map-pin .ob-pin-medallion.ob-avatar-ev::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(92, 225, 166, 0.45);
+  box-shadow: 0 0 12px rgba(92, 225, 166, 0.35);
+  pointer-events: none;
+}
