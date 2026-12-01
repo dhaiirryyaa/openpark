@@ -35,3 +35,7 @@ from .multimodal_transfer import MultimodalTransfer
 from .duration_log import DurationLog
 from .loading_zone import LoadingZoneModel
 from .docking_packet import DockingPacketModel
+
+from .ev_queue_state import EVQueueStateModel
+from .ventilation_metric import VentilationMetricModel
+from .anpr_confidence import ANPRConfidenceModel
