@@ -5,9 +5,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
 [![MapLibre GL](https://img.shields.io/badge/MapLibre%20GL%20JS-4.7-396afc.svg)](https://maplibre.org/maplibre-gl-js/docs/API/)
 [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5%20Overture%20India-003B57.svg)](https://www.sqlite.org/fts5.html)
-[![Tests](https://img.shields.io/badge/Tests-89%2F89%20Passing-success.svg)](backend/tests/)
-[![Release](https://img.shields.io/badge/Release-v3.0.0-blueviolet.svg)](docs/RELEASE_NOTES_v2.7.0.md)
-[![Commits](https://img.shields.io/badge/Commits-695%2B-informational.svg)](https://github.com/dhaiirryyaa/openpark/commits/main)
+[![Tests](https://img.shields.io/badge/Tests-103%2F103%20Passing-success.svg)](backend/tests/)
+[![Release](https://img.shields.io/badge/Release-v3.1.0-blueviolet.svg)](docs/RELEASE_NOTES_v3.1.0.md)
+[![Commits](https://img.shields.io/badge/Commits-730%2B-informational.svg)](https://github.com/dhaiirryyaa/openpark/commits/main)
 
 **OpenPark** is an open-source, next-generation smart mobility, urban parking discovery, 1 km AI small-ground scanner, India place search, and real-time GPS telemetry platform built with **FastAPI** and **MapLibre GL JS**. It provides sub-second parking discovery, OSRM turn-by-turn routing, Apple-grade luxury vector motion animations, circadian surge pricing, smart EV slot scheduling, and IoT barrier gate control.
 
