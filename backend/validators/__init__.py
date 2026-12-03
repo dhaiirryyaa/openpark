@@ -45,3 +45,7 @@ from .docking_validator import validate_docking_payload
 from .ev_queue_validator import validate_ev_queue_payload
 from .ventilation_validator import validate_ventilation_payload
 from .anpr_validator import validate_anpr_payload
+
+from .stacker_validator import validate_stacker_payload
+from .pedestrian_alert_validator import validate_pedestrian_alert_payload
+from .split_invoice_validator import validate_split_invoice_payload
