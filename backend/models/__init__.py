@@ -39,3 +39,7 @@ from .docking_packet import DockingPacketModel
 from .ev_queue_state import EVQueueStateModel
 from .ventilation_metric import VentilationMetricModel
 from .anpr_confidence import ANPRConfidenceModel
+
+from .stacker_cycle import StackerCycleModel
+from .pedestrian_alert import PedestrianAlertModel
+from .split_invoice import SplitInvoiceModel
