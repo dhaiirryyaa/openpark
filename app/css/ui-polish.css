@@ -5060,3 +5060,10 @@ body.theme-outletbuddy .lot-badge-pill.valet-pill {
   color: #fbbf24 !important;
   border: 1px solid rgba(245, 158, 11, 0.35) !important;
 }
+
+/* Mint Focus Ring for Copilot Quick-Prompt Chips */
+body.theme-outletbuddy .copilot-chip:focus-visible {
+  outline: none !important;
+  border-color: #5ce1a6 !important;
+  box-shadow: 0 0 0 2px rgba(92, 225, 166, 0.32) !important;
+}
