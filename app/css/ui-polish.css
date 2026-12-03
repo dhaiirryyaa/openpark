@@ -5067,3 +5067,9 @@ body.theme-outletbuddy .copilot-chip:focus-visible {
   border-color: #5ce1a6 !important;
   box-shadow: 0 0 0 2px rgba(92, 225, 166, 0.32) !important;
 }
+
+/* Deep Ambient Shadow Depth for Floating Popover Card */
+body.theme-outletbuddy .ob-floating-popover-card {
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72),
+              0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
