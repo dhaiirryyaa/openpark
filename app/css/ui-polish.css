@@ -5079,3 +5079,10 @@ body.theme-outletbuddy .map-ctrl-btn:active {
   transform: scale(0.92) translateY(1px) !important;
   transition: transform 90ms ease-out !important;
 }
+
+/* Dark Theme Skeleton Card Shimmer */
+body.theme-outletbuddy .ui-skeleton-card {
+  background: linear-gradient(90deg, #1e1e1e 25%, #272727 50%, #1e1e1e 75%) !important;
+  background-size: 200% 100% !important;
+  border-color: #2d2d2d !important;
+}
