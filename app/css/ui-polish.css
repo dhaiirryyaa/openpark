@@ -5073,3 +5073,9 @@ body.theme-outletbuddy .ob-floating-popover-card {
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72),
               0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Tactile Press Depression for Map Controls */
+body.theme-outletbuddy .map-ctrl-btn:active {
+  transform: scale(0.92) translateY(1px) !important;
+  transition: transform 90ms ease-out !important;
+}
