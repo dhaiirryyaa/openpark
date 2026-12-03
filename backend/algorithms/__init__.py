@@ -56,3 +56,8 @@ from .ev_load_balancer import balance_ev_charger_power
 from .occupancy_ewma import smooth_occupancy_ewma
 from .garage_ventilation import evaluate_garage_ventilation
 from .anpr_glare_adjuster import adjust_anpr_confidence
+
+from .hydraulic_stacker import estimate_stacker_cycle_seconds
+from .pedestrian_safety import score_pedestrian_risk
+from .split_settlement import calculate_split_settlement
+from .drainage_capacity import evaluate_lot_drainage_risk
