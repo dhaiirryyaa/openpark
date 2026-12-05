@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261205_v80" />
-  <script src="js/outletbuddy.js?v=20261205_v80"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261205_v81" />
+  <script src="js/outletbuddy.js?v=20261205_v81"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -4648,26 +4648,26 @@
           const { latitude: lat, longitude: lon, accuracy, speed, heading, altitude } = p.coords;
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
           const now = p.timestamp || Date.now();
+          const acc = Number.isFinite(Number(accuracy)) ? Number(accuracy) : 100;
 
-          // Real Hardware/Cellular/Wi-Fi Device Fix:
-          // Accept device location, refining accuracy as GPS locks
-          if (accuracy > 2500) {
-            console.warn(`[GPS] Coarse reading rejected (>2500m). Waiting for real hardware GPS fix.`);
+          // Reject only wildly invalid readings (> 25 km); allow Wi-Fi/CoreLocation fixes
+          if (acc > 25000) {
+            console.warn(`[GPS] Coarse reading rejected (${Math.round(acc)}m). Waiting for valid fix.`);
             return;
           }
 
-          // Prevent degradation: reject sudden jumps to poorer accuracy if we have recent precision fix
-          if (LOC.lat != null && LOC.accuracy != null && (now - LOC.ts < 30000)) {
-            if (accuracy > LOC.accuracy * 3 && accuracy > 200) {
+          // Prevent degradation: if we already have a crisp fix (<= 200m), reject sudden jumps to much poorer accuracy
+          if (LOC.lat != null && LOC.accuracy != null && LOC.accuracy <= 200 && (now - LOC.ts < 30000)) {
+            if (acc > LOC.accuracy * 3 && acc > 250) {
               return;
             }
           }
 
           setLoc({
-            state: accuracy <= 60 ? 'precise' : 'acceptable',
+            state: acc <= 80 ? 'precise' : 'acceptable',
             lat,
             lon,
-            accuracy,
+            accuracy: acc,
             speed: (speed != null && !isNaN(speed)) ? Math.max(0, speed * 3.6) : null,
             heading: (heading != null && !isNaN(heading)) ? heading : null,
             altitude: altitude || 920,
@@ -4675,23 +4675,63 @@
           });
         };
 
-        const fail = (e) => {
-          if (LOC.lat == null) {
-            setLoc({ state: e.code === 1 ? 'denied' : e.code === 2 ? 'unavailable' : 'timeout' });
+        const tryNetworkFallback = async () => {
+          try {
+            const res = await fetch('/api/geolocate');
+            if (!res.ok) return false;
+            const data = await res.json();
+            if (data && data.status === 'ok' && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lon))) {
+              if (LOC.lat == null) {
+                setLoc({
+                  state: 'acceptable',
+                  lat: Number(data.lat),
+                  lon: Number(data.lon),
+                  accuracy: 2500,
+                  speed: null,
+                  heading: null,
+                  altitude: 920,
+                  ts: Date.now()
+                });
+              }
+              return true;
+            }
+          } catch {}
+          return false;
+        };
+
+        const fail = async (e) => {
+          if (LOC.lat != null) return;
+          if (e && e.code === 1) {
+            setLoc({ state: 'denied' });
+            return;
+          }
+          const recovered = await tryNetworkFallback();
+          if (!recovered && LOC.lat == null) {
+            setLoc({ state: (e && e.code === 2) ? 'unavailable' : 'timeout' });
           }
         };
 
-        // 1) Fast hardware GNSS / Wi-Fi fix (enableHighAccuracy: true, maximumAge: 0 forces real device coordinates, NEVER IP lookup)
+        // 1) Fast cached / OS Wi-Fi CoreLocation fix so laptops & indoor devices lock quickly
+        navigator.geolocation.getCurrentPosition(ok, () => {}, {
+          enableHighAccuracy: false,
+          timeout: 6000,
+          maximumAge: 60000
+        });
+
+        // 2) Hardware GNSS / high-accuracy query with low-accuracy fallback on timeout/unavailable
         navigator.geolocation.getCurrentPosition(ok, (e) => {
           if (e.code === 1) return fail(e);
-          // If initial query timed out, retry with high accuracy and longer timeout (never fall back to coarse IP)
-          navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 });
-        }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 8000), maximumAge: 0 });
+          navigator.geolocation.getCurrentPosition(ok, fail, {
+            enableHighAccuracy: false,
+            timeout: timeoutMs,
+            maximumAge: 120000
+          });
+        }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 8000), maximumAge: 15000 });
 
-        // 2) Keep refining continuously via watchPosition with high accuracy hardware GNSS
+        // 3) Keep refining continuously via watchPosition
         _locWatchId = navigator.geolocation.watchPosition(ok, (e) => {
           if (e.code === 1) fail(e);
-        }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+        }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
       }
 
       function stopLocating() {
@@ -4895,7 +4935,7 @@
             if (MapEngine.tracker) MapEngine.tracker.feedDirectFix(fix);
 
             if (STATE.isCameraFollowing && !STATE.selectedPlace && !STATE.selectedLot && !STATE.activeTrip && MapEngine.map) {
-              const targetZoom = accMeters > 100 ? 16.0 : 17.2;
+              const targetZoom = accMeters > 1000 ? 14.8 : (accMeters > 100 ? 16.0 : 17.2);
               MapEngine.map.flyTo({
                 center: [loc.lon, loc.lat],
                 zoom: targetZoom,
@@ -6610,8 +6650,8 @@
               deviceId: (STATE.config && STATE.config.traccarDeviceId) || 'OP-TRACKER-01',
               follow: STATE.isCameraFollowing,
               onStatus: (status) => {
-                // Do not let external Traccar socket disconnects flag GPS loss if browser GPS is active
-                if (status === 'lost' && !STATE.hasRealDeviceFix) {
+                // Do not let external Traccar socket disconnects flag GPS loss if browser GPS is active or locating
+                if (status === 'lost' && !STATE.hasRealDeviceFix && (!LOC || (LOC.state !== 'locating' && LOC.state !== 'precise' && LOC.state !== 'acceptable'))) {
                   GPSMonitor.setSignalLostState(true);
                 } else if (status === 'live') {
                   GPSMonitor.setSignalLostState(false);
@@ -11360,18 +11400,22 @@
           STATE.isCameraFollowing = followCamera;
           STATE.isTrackingLocation = true;
           STATE.isManualLocation = false; // User explicitly tapped to acquire device GPS!
+          if (followCamera && notify) {
+            STATE.selectedPlace = null;
+          }
           try { localStorage.removeItem('openpark_pinned_spot'); } catch (e) {}
           WakeLockManager.acquire();
 
           if (STATE.hasRealDeviceFix && STATE.userLocation && Number.isFinite(STATE.userLocation.lat)) {
             if (followCamera && MapEngine.map) {
-              const targetZoom = (STATE.bestFixAccuracy && STATE.bestFixAccuracy > 100) ? 16.0 : 17.2;
+              const targetZoom = (STATE.bestFixAccuracy && STATE.bestFixAccuracy > 1000) ? 14.8 : ((STATE.bestFixAccuracy && STATE.bestFixAccuracy > 100) ? 16.0 : 17.2);
               MapEngine.map.flyTo({
                 center: [STATE.userLocation.lng, STATE.userLocation.lat],
                 zoom: targetZoom,
                 duration: 600
               });
             }
+            this.loadNearbyLots(STATE.userLocation.lat, STATE.userLocation.lng);
             if (notify) {
               ParkingApp.showToast(`Live GPS: [${STATE.userLocation.lat.toFixed(5)}, ${STATE.userLocation.lng.toFixed(5)}] ±${Math.round(STATE.bestFixAccuracy || 10)}m`, 'success', 2500);
             }
@@ -13054,15 +13098,15 @@
       });
     })();
   </script>
-  <script type="module" src="/app/js/locate.js?v=20261125_v66"></script>
+  <script type="module" src="/app/js/locate.js?v=20261205_v81"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261205_v80"></script>
+  <script src="/app/js/ui-polish.js?v=20261205_v81"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v80-clean-startup', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v81-gps-fix', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);

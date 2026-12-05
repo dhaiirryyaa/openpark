@@ -59,26 +59,26 @@ export async function startLocating({ timeoutMs = 15000 } = {}) {
     const { latitude: lat, longitude: lon, accuracy, speed, heading, altitude } = p.coords;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const now = p.timestamp || Date.now();
+    const acc = Number.isFinite(Number(accuracy)) ? Number(accuracy) : 100;
 
-    // Real Hardware/Cellular/Wi-Fi Device Fix:
-    // Accept device location, refining accuracy as GPS locks
-    if (accuracy > 2500) {
-      console.warn(`[GPS] Coarse reading rejected (>2500m). Waiting for real hardware GPS fix.`);
+    // Reject only wildly invalid readings (> 25 km); allow Wi-Fi/CoreLocation fixes (e.g. 50m - 5000m)
+    if (acc > 25000) {
+      console.warn(`[GPS] Coarse reading rejected (${Math.round(acc)}m). Waiting for valid fix.`);
       return;
     }
 
-    // Prevent degradation: if we already have a recent high-accuracy fix, reject sudden jumps to poorer accuracy
-    if (LOC.lat != null && LOC.accuracy != null && (now - LOC.ts < 30000)) {
-      if (accuracy > LOC.accuracy * 3 && accuracy > 200) {
+    // Prevent degradation: if we already have a crisp fix (<= 200m), reject sudden jumps to much poorer accuracy
+    if (LOC.lat != null && LOC.accuracy != null && LOC.accuracy <= 200 && (now - LOC.ts < 30000)) {
+      if (acc > LOC.accuracy * 3 && acc > 250) {
         return;
       }
     }
 
     set({
-      state: accuracy <= 60 ? 'precise' : 'acceptable',
+      state: acc <= 80 ? 'precise' : 'acceptable',
       lat,
       lon,
-      accuracy,
+      accuracy: acc,
       speed: (speed != null && !isNaN(speed)) ? Math.max(0, speed * 3.6) : null,
       heading: (heading != null && !isNaN(heading)) ? heading : null,
       altitude: altitude || null,
@@ -86,23 +86,63 @@ export async function startLocating({ timeoutMs = 15000 } = {}) {
     });
   };
 
-  const fail = (e) => {
-    if (LOC.lat == null) {
-      set({ state: e.code === 1 ? 'denied' : e.code === 2 ? 'unavailable' : 'timeout' });
+  const tryNetworkFallback = async () => {
+    try {
+      const res = await fetch('/api/geolocate');
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data && data.status === 'ok' && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lon))) {
+        if (LOC.lat == null) {
+          set({
+            state: 'acceptable',
+            lat: Number(data.lat),
+            lon: Number(data.lon),
+            accuracy: 2500,
+            speed: null,
+            heading: null,
+            altitude: null,
+            ts: Date.now()
+          });
+        }
+        return true;
+      }
+    } catch {}
+    return false;
+  };
+
+  const fail = async (e) => {
+    if (LOC.lat != null) return;
+    if (e && e.code === 1) {
+      set({ state: 'denied' });
+      return;
+    }
+    const recovered = await tryNetworkFallback();
+    if (!recovered && LOC.lat == null) {
+      set({ state: (e && e.code === 2) ? 'unavailable' : 'timeout' });
     }
   };
 
-  // 1) Fast hardware GNSS / Wi-Fi fix (enableHighAccuracy: true, maximumAge: 0 forces real device coordinates, NEVER IP lookup)
+  // 1) Fast cached / OS Wi-Fi CoreLocation fix so laptops & indoor devices lock quickly
+  navigator.geolocation.getCurrentPosition(ok, () => {}, {
+    enableHighAccuracy: false,
+    timeout: 6000,
+    maximumAge: 60000
+  });
+
+  // 2) Hardware GNSS / high-accuracy query with low-accuracy fallback on timeout/unavailable
   navigator.geolocation.getCurrentPosition(ok, (e) => {
     if (e.code === 1) return fail(e);
-    // If initial query timed out, retry with high accuracy and longer timeout (never fall back to coarse IP)
-    navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 });
-  }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 8000), maximumAge: 0 });
+    navigator.geolocation.getCurrentPosition(ok, fail, {
+      enableHighAccuracy: false,
+      timeout: timeoutMs,
+      maximumAge: 120000
+    });
+  }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 8000), maximumAge: 15000 });
 
-  // 2) Keep refining continuously via watchPosition with high accuracy hardware GNSS
+  // 3) Keep refining continuously via watchPosition
   watchId = navigator.geolocation.watchPosition(ok, (e) => {
     if (e.code === 1) fail(e);
-  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
 }
 
 export function stopLocating() {
