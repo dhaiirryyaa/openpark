@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261205_v79" />
-  <script src="js/outletbuddy.js?v=20261205_v79"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261205_v80" />
+  <script src="js/outletbuddy.js?v=20261205_v80"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -6011,6 +6011,14 @@
         },
 
         async getTelemetry(lotId) {
+          if (!/^\d+$/.test(String(lotId))) {
+            return {
+              zones: [{ id: 'A', free: 14 }, { id: 'B', free: 6 }, { id: 'C', free: 2 }],
+              ev_chargers_free: 4,
+              pricing_multiplier: "1.0x",
+              traffic_level: "Optimal"
+            };
+          }
           try {
             const res = await fetch(`/lots/${lotId}/telemetry`);
             if (!res.ok) throw new Error("Telemetry offline");
@@ -7771,6 +7779,7 @@
       const UIController = {
         init() {
           this.bindEvents();
+          this.renderLotList(STATE.lots || []);
         },
 
         bindEvents() {
@@ -8709,16 +8718,18 @@
         },
 
         renderLotDetail(lot) {
+          const safePriceCar = String(lot.price_car || '₹40').replace('/hr', '').replace('/h', '');
+          const safePriceBike = String(lot.price_bike || '₹15').replace('/hr', '').replace('/h', '');
           document.getElementById('dt-name').innerText = lot.name;
-          document.getElementById('dt-address').innerText = lot.address;
-          document.getElementById('dt-status-txt').innerText = lot.status;
+          document.getElementById('dt-address').innerText = lot.address || 'Bengaluru';
+          document.getElementById('dt-status-txt').innerText = lot.status || 'Available';
           document.getElementById('dt-free-spots').innerText = lot.free_spots;
           document.getElementById('dt-capacity').innerText = lot.capacity;
-          document.getElementById('dt-dist').innerText = `${lot.distance_km} km away`;
-          document.getElementById('dt-eta').innerText = `${lot.eta_mins} min`;
-          document.getElementById('dt-price-car').innerText = `Car: ${lot.price_car}/h`;
-          document.getElementById('dt-price-bike').innerText = `Bike: ${lot.price_bike}/h`;
-          document.getElementById('dt-updated-time').innerText = `Updated ${lot.updated_mins} min ago`;
+          document.getElementById('dt-dist').innerText = `${lot.distance_km || 0.8} km away`;
+          document.getElementById('dt-eta').innerText = `${lot.eta_mins || 3} min`;
+          document.getElementById('dt-price-car').innerText = `Car: ${safePriceCar}/h`;
+          document.getElementById('dt-price-bike').innerText = `Bike: ${safePriceBike}/h`;
+          document.getElementById('dt-updated-time').innerText = `Updated ${lot.updated_mins || 1} min ago`;
 
           const occPct = Math.min(100, Math.round(((lot.capacity - lot.free_spots) / lot.capacity) * 100));
           const occFill = document.getElementById('dt-occ-fill');
@@ -9436,7 +9447,7 @@
                       <div style="font-size:12px; font-weight:700; color:${stColor};">${lot.free_spots} free</div>
                     </div>
                     <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--color-text-secondary); margin-top:3px;">
-                      <span>${lot.price_car}/hr</span>
+                      <span>${escapeHtml(String(lot.price_car || '₹40').replace('/hr', '').replace('/h', ''))}/hr</span>
                       <span>${distM}m from marker</span>
                     </div>
                   `;
@@ -11545,14 +11556,17 @@
             });
           }
 
+          if (typeof LocationActionEngine !== 'undefined' && LocationActionEngine.hide) {
+            LocationActionEngine.hide();
+          }
           UIController.renderLotDetail(lot);
           if (typeof OutletBuddyEngine !== 'undefined') {
             OutletBuddyEngine.selectStore(lotId, false);
           }
 
-          // Populate & slide open the Apple Glass detail drawer
+          // In OutletBuddy theme, the crisp floating popover summarizes the lot; only open bottom drawer if not in OutletBuddy mode
           const drawer = document.getElementById('parking-drawer');
-          if (drawer) {
+          if (drawer && !document.body.classList.contains('theme-outletbuddy')) {
             const free = Number(lot.free_spots || 0);
             const isCovered = (lot.type === 'multilevel' || lot.type === 'underground' || /mall|garage|complex/i.test(lot.name || ''));
             document.getElementById('drawer-lot-name').textContent = lot.name;
@@ -13018,6 +13032,7 @@
       window.addEventListener('DOMContentLoaded', () => {
         window.__openpark = { STATE, MapEngine, UIController, ParkingApp, AIScannerEngine, AICopilotEngine, WelcomeController, DynamicIslandNav, NavigationEngine, PinLocationEngine };
         window.MapEngine = MapEngine;
+        window.UIController = UIController;
         window.STATE = STATE;
         window.ParkingApp = ParkingApp;
         window.NavigationEngine = NavigationEngine;
@@ -13041,13 +13056,13 @@
   </script>
   <script type="module" src="/app/js/locate.js?v=20261125_v66"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261205_v79"></script>
+  <script src="/app/js/ui-polish.js?v=20261205_v80"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v79-no-autoredirect', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v80-clean-startup', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);
