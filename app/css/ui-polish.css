@@ -716,7 +716,8 @@ body.nav-active .top-command-island {
   min-width: 0 !important;
 }
 
-.island-search .search-kbd-hint {
+.island-search .search-kbd-hint,
+.island-search .kbd-hint {
   position: static !important;
   transform: none !important;
   font-family: var(--font-mono, monospace) !important;
@@ -726,7 +727,7 @@ body.nav-active .top-command-island {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 6px !important;
   padding: 1px 6px !important;
-  margin: 0 0 0 auto !important;
+  margin: 0 4px 0 auto !important;
   line-height: 1.4 !important;
   display: none !important;
   cursor: pointer !important;
@@ -734,8 +735,9 @@ body.nav-active .top-command-island {
 }
 
 @media (min-width: 720px) {
-  .island-search .search-kbd-hint {
-    display: inline-block !important;
+  .island-search .search-kbd-hint,
+  .island-search .kbd-hint {
+    display: inline-flex !important;
   }
 }
 
@@ -4156,10 +4158,25 @@ body.theme-outletbuddy .category-carousel-wrapper .filter-chip-row::-webkit-scro
 
 body.theme-outletbuddy #explore-filter-chips {
   display: flex !important;
+  flex-wrap: wrap !important;
   gap: 6px !important;
-  overflow-x: auto !important;
+  overflow-x: visible !important;
   scrollbar-width: none !important;
-  padding: 4px 16px 8px 0 !important;
+  padding: 4px 0 8px 0 !important;
+}
+
+body.theme-outletbuddy #explore-filter-chips .chip-btn,
+body.theme-outletbuddy .category-carousel-wrapper .chip-btn {
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+}
+
+@media (min-width: 900px) {
+  body.theme-outletbuddy #map-coords-badge {
+    left: 484px !important;
+    bottom: 24px !important;
+    z-index: 950 !important;
+  }
 }
 
 body.theme-outletbuddy #explore-filter-chips::-webkit-scrollbar {
