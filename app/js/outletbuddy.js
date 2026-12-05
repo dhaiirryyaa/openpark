@@ -225,7 +225,7 @@
   }
 
   const OutletBuddyEngine = {
-    selectedStoreId: 'ob-mgroad',
+    selectedStoreId: null,
     stores: OUTLETBUDDY_STORES,
     isInitialized: false,
     getBrandAvatarSvg,
@@ -235,39 +235,17 @@
       if (this.isInitialized) return;
       this.isInitialized = true;
 
-      // Ensure theme-outletbuddy class is present and welcome modal is cleared
+      // Apply luxury dark charcoal & mint OutletBuddy theme without selecting any random spot
       document.body.classList.add('theme-outletbuddy');
-      document.body.classList.remove('welcome-active');
-      const welcome = document.getElementById('welcome-overlay');
-      if (welcome) welcome.classList.add('is-hidden');
-
-      // Integrate OutletBuddy stores into global application state
-      if (window.STATE) {
-        if (!Array.isArray(window.STATE.lots)) window.STATE.lots = [];
-        const existingIds = new Set(window.STATE.lots.map(l => String(l.id)));
-        const newStores = this.stores.filter(s => !existingIds.has(String(s.id)));
-        window.STATE.lots = [...newStores, ...window.STATE.lots];
-      }
+      this.selectedStoreId = null;
+      this.hideDetailPopover();
 
       this.bindControls();
-      this.renderSidebarStores();
 
-      // Automatically render map markers and select default parking facility (MG Road & Brigade Smart Parking)
-      const renderAndSelect = () => {
-        if (window.MapEngine && window.MapEngine.renderLotMarkers && window.STATE) {
-          window.MapEngine.renderLotMarkers(window.STATE.lots);
-        }
-        if (window.UIController && window.UIController.renderLotList && window.STATE) {
-          window.UIController.renderLotList(window.STATE.lots);
-        }
-        const defaultStore = this.stores[0];
-        if (defaultStore) {
-          this.selectStore(defaultStore.id, true);
-        }
-      };
-
-      setTimeout(renderAndSelect, 400);
-      setTimeout(renderAndSelect, 1200);
+      // Render honest empty or existing state until real GPS fix or search resolves
+      if (window.UIController && window.UIController.renderLotList && window.STATE) {
+        window.UIController.renderLotList(window.STATE.lots || []);
+      }
     },
 
     bindControls() {
@@ -330,9 +308,9 @@
       const btnMore = document.getElementById('ob-popover-btn-more');
       if (btnMore) {
         btnMore.addEventListener('click', () => {
-          const store = this.stores.find(s => s.id === this.selectedStoreId);
+          const store = this._findLotById(this.selectedStoreId);
           if (store && window.ParkingApp) {
-            window.ParkingApp.showToast(`${store.name}: ${store.headline}`, 'info', 2500);
+            window.ParkingApp.showToast(`${store.name}: ${store.headline || store.address || 'Smart Parking'}`, 'info', 2500);
           }
         });
       }
@@ -341,7 +319,7 @@
       const btnNav = document.getElementById('ob-popover-btn-nav');
       if (btnNav) {
         btnNav.addEventListener('click', () => {
-          const store = this.stores.find(s => s.id === this.selectedStoreId);
+          const store = this._findLotById(this.selectedStoreId);
           if (store && window.NavigationEngine && window.NavigationEngine.startTrip) {
             window.NavigationEngine.startTrip({
               id: store.id,
@@ -349,12 +327,18 @@
               lat: store.lat,
               lon: store.lon,
               distance_km: store.distance_km,
-              eta_mins: 3
+              eta_mins: store.eta_mins || 3
             });
             this.hideDetailPopover();
           }
         });
       }
+    },
+
+    _findLotById(lotId) {
+      if (lotId == null) return null;
+      const allLots = (window.STATE && Array.isArray(window.STATE.lots)) ? window.STATE.lots : [];
+      return allLots.find(s => String(s.id) === String(lotId)) || this.stores.find(s => String(s.id) === String(lotId)) || null;
     },
 
     renderSidebarStores(list = this.stores) {
@@ -422,10 +406,10 @@
     },
 
     selectStore(storeId, flyMap = true) {
-      this.selectedStoreId = storeId;
-      const allLots = (window.STATE && Array.isArray(window.STATE.lots)) ? window.STATE.lots : [];
-      const store = allLots.find(s => String(s.id) === String(storeId)) || this.stores.find(s => String(s.id) === String(storeId)) || this.stores[0];
+      if (storeId == null) return;
+      const store = this._findLotById(storeId);
       if (!store) return;
+      this.selectedStoreId = storeId;
 
       // Update active card styling
       document.querySelectorAll('.ob-store-card, .lot-card').forEach(c => {
@@ -457,7 +441,7 @@
         }
       }
 
-      // Render glowing mint green route line
+      // Render glowing mint green route line if a valid origin exists
       this.drawMintRoute(store);
 
       // Show floating popover card
@@ -465,12 +449,28 @@
     },
 
     drawMintRoute(store) {
-      if (!window.MapEngine || !window.MapEngine.map) return;
+      if (!window.MapEngine || !window.MapEngine.map || !store) return;
       const map = window.MapEngine.map;
 
-      // Synthesize smooth street route polyline to store/lot
-      const startLng = 77.5900;
-      const startLat = 12.9680;
+      // Resolve real user origin or searched place origin (never hardcoded Bengaluru coordinates)
+      let startLng = null;
+      let startLat = null;
+      if (window.STATE && (window.STATE.hasRealDeviceFix || window.STATE.isManualLocation) && window.STATE.userLocation) {
+        if (Number.isFinite(Number(window.STATE.userLocation.lng)) && Number.isFinite(Number(window.STATE.userLocation.lat))) {
+          startLng = Number(window.STATE.userLocation.lng);
+          startLat = Number(window.STATE.userLocation.lat);
+        }
+      } else if (window.STATE && window.STATE.selectedPlace) {
+        if (Number.isFinite(Number(window.STATE.selectedPlace.lon)) && Number.isFinite(Number(window.STATE.selectedPlace.lat))) {
+          startLng = Number(window.STATE.selectedPlace.lon);
+          startLat = Number(window.STATE.selectedPlace.lat);
+        }
+      }
+
+      if (!Number.isFinite(startLng) || !Number.isFinite(startLat)) {
+        return;
+      }
+
       const endLng = Number(store.lon !== undefined ? store.lon : store.lng);
       const endLat = Number(store.lat);
       if (!Number.isFinite(endLng) || !Number.isFinite(endLat)) return;

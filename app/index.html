@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261203_v78" />
-  <script src="js/outletbuddy.js?v=20261203_v78"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261205_v79" />
+  <script src="js/outletbuddy.js?v=20261205_v79"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -6525,11 +6525,15 @@
           const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
           let styleUrl = isOffline ? this.getOfflineVectorStyle() : resolveMapStyleUrl(STATE.config.activeStyle);
 
+          const hasInitialFix = (STATE.hasRealDeviceFix || STATE.isManualLocation) && STATE.userLocation && Number.isFinite(Number(STATE.userLocation.lat));
+          const initialCenter = hasInitialFix ? [STATE.userLocation.lng, STATE.userLocation.lat] : [78.9629, 20.5937];
+          const initialZoom = hasInitialFix ? CONFIG.INITIAL_ZOOM : 4.5;
+
           this.map = new maplibregl.Map({
             container: 'map-viewport',
             style: styleUrl,
-            center: CONFIG.DEFAULT_COORDS,
-            zoom: CONFIG.INITIAL_ZOOM,
+            center: initialCenter,
+            zoom: initialZoom,
             maxZoom: 22,
             pitch: 0,
             bearing: 0,
@@ -7618,19 +7622,20 @@
           const activePins = [];
 
           if (STATE.selectedPlace && Number.isFinite(Number(STATE.selectedPlace.lat)) && Number.isFinite(Number(STATE.selectedPlace.lon))) {
-            activePins.push({ lat: Number(STATE.selectedPlace.lat), lon: Number(STATE.selectedPlace.lon), type: 'searched_place', radius: 1500 });
+            activePins.push({ lat: Number(STATE.selectedPlace.lat), lon: Number(STATE.selectedPlace.lon), type: 'searched_place', radius: 2500 });
           } else if (this.destinationMarker && typeof this.destinationMarker.getLngLat === 'function') {
             const ll = this.destinationMarker.getLngLat();
-            activePins.push({ lat: ll.lat, lon: ll.lng, type: 'destination_pin', radius: 1500 });
+            activePins.push({ lat: ll.lat, lon: ll.lng, type: 'destination_pin', radius: 2500 });
           } else if (STATE.destination && Number.isFinite(Number(STATE.destination.lat)) && Number.isFinite(Number(STATE.destination.lon))) {
-            activePins.push({ lat: Number(STATE.destination.lat), lon: Number(STATE.destination.lon), type: 'destination', radius: 1500 });
+            activePins.push({ lat: Number(STATE.destination.lat), lon: Number(STATE.destination.lon), type: 'destination', radius: 2500 });
+          } else if ((STATE.hasRealDeviceFix || STATE.isManualLocation) && STATE.userLocation && Number.isFinite(Number(STATE.userLocation.lat))) {
+            activePins.push({ lat: Number(STATE.userLocation.lat), lon: Number(STATE.userLocation.lng), type: 'user_gps', radius: 5000 });
           }
 
           const isOB = document.body.classList.contains('theme-outletbuddy');
 
-          // If no searched place, no destination pin, and no lot is selected:
-          // HIDE lot badges in standard mode, but in OutletBuddy mode always show the store pins
-          if (!isOB && activePins.length === 0 && !STATE.selectedLot) {
+          // If no searched place, no real device GPS fix, no destination pin, and no lot is selected: HIDE lot badges
+          if (activePins.length === 0 && !STATE.selectedLot) {
             return;
           }
 
@@ -7638,19 +7643,16 @@
             ? UIController.filterLots(lots)
             : lots;
 
-          // In OutletBuddy mode, show all stores from stores list; in standard mode filter by active pin
-          const relevantLots = isOB
-            ? (filtered && filtered.length > 0 ? filtered : (window.OutletBuddyEngine ? window.OutletBuddyEngine.stores : lots))
-            : filtered.filter(lot => {
-              if (STATE.selectedLot && STATE.selectedLot.id == lot.id) return true;
-              const lon = Number(lot.lon !== undefined ? lot.lon : lot.lng);
-              const lat = Number(lot.lat);
-              if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
-              return activePins.some(pin => {
-                const dMeters = calculateDistanceMeters(pin.lat, pin.lon, lat, lon);
-                return dMeters <= pin.radius;
-              });
+          const relevantLots = filtered.filter(lot => {
+            if (STATE.selectedLot && STATE.selectedLot.id == lot.id) return true;
+            const lon = Number(lot.lon !== undefined ? lot.lon : lot.lng);
+            const lat = Number(lot.lat);
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
+            return activePins.some(pin => {
+              const dMeters = calculateDistanceMeters(pin.lat, pin.lon, lat, lon);
+              return dMeters <= pin.radius;
             });
+          });
 
           // Sort by distance to the primary pin (searched place or device pin)
           if (activePins.length > 0) {
@@ -8571,9 +8573,10 @@
           if (countEl) countEl.innerText = lots.length;
 
           if (filtered.length === 0) {
-            container.innerHTML = `
+            const hasContext = Array.isArray(lots) && lots.length > 0;
+            container.innerHTML = hasContext ? `
               <div class="empty-lots-card" style="text-align: center; padding: 26px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.12); margin-top: 6px;">
-                <div style="width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 50%; background: rgba(0, 113, 227, 0.16); display: flex; align-items: center; justify-content: center; color: var(--apple-blue);">
+                <div style="width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 50%; background: rgba(92, 225, 166, 0.14); display: flex; align-items: center; justify-content: center; color: #5ce1a6;">
                   <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
                 <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 4px; color: var(--text-primary);">No lots under this filter</div>
@@ -8584,6 +8587,22 @@
                   </button>
                   <button class="chip-btn pressable" style="height: 38px; padding: 0 12px; font-size: 12.5px;" onclick="document.querySelector('[data-lot-filter=\\'all\\']').click()">
                     Show All Lots
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="empty-lots-card" style="text-align: center; padding: 28px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(92, 225, 166, 0.22); margin-top: 6px;">
+                <div style="width: 42px; height: 42px; margin: 0 auto 12px; border-radius: 50%; background: rgba(92, 225, 166, 0.14); display: flex; align-items: center; justify-content: center; color: #5ce1a6;">
+                  <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </div>
+                <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--text-primary);">Where are you heading?</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.45;">Search any destination above or enable device GPS to discover real-time parking bays near you.</div>
+                <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                  <button class="deck-hero-btn pressable" style="height: 38px; padding: 0 16px; font-size: 12.5px; width: auto;" onclick="ParkingApp.locateAndCenterDevice(true, true)">
+                    Use My GPS
+                  </button>
+                  <button class="chip-btn pressable" style="height: 38px; padding: 0 14px; font-size: 12.5px;" onclick="document.getElementById('search-input').focus()">
+                    Search Place
                   </button>
                 </div>
               </div>
@@ -9182,25 +9201,34 @@
               LocationActionEngine.show(item.lat, item.lon, item);
             }
 
-            // Immediately frame both user device location and destination so whole path is visible
-            const uLat = (STATE.userLocation && Number.isFinite(STATE.userLocation.lat)) ? STATE.userLocation.lat : CONFIG.DEFAULT_COORDS[1];
-            const uLng = (STATE.userLocation && Number.isFinite(STATE.userLocation.lng)) ? STATE.userLocation.lng : CONFIG.DEFAULT_COORDS[0];
+            // Frame searched place directly, or fit both user GPS location and destination if a real fix exists
+            const hasRealOrigin = (STATE.hasRealDeviceFix || STATE.isManualLocation) && STATE.userLocation && Number.isFinite(Number(STATE.userLocation.lat)) && Number.isFinite(Number(STATE.userLocation.lng));
+            const uLat = hasRealOrigin ? Number(STATE.userLocation.lat) : item.lat;
+            const uLng = hasRealOrigin ? Number(STATE.userLocation.lng) : item.lon;
 
             if (MapEngine.map && typeof maplibregl !== 'undefined') {
               try {
-                const initBounds = new maplibregl.LngLatBounds([uLng, uLat], [uLng, uLat]);
-                initBounds.extend([item.lon, item.lat]);
+                if (hasRealOrigin) {
+                  const initBounds = new maplibregl.LngLatBounds([uLng, uLat], [uLng, uLat]);
+                  initBounds.extend([item.lon, item.lat]);
 
-                const isDesktop = window.innerWidth > 768;
-                const sidebarEl = document.getElementById('sidebar');
-                const isCollapsed = sidebarEl && sidebarEl.classList.contains('is-collapsed');
-                const padLeft = (isDesktop && !isCollapsed) ? 420 : 60;
+                  const isDesktop = window.innerWidth > 768;
+                  const sidebarEl = document.getElementById('sidebar');
+                  const isCollapsed = sidebarEl && sidebarEl.classList.contains('is-collapsed');
+                  const padLeft = (isDesktop && !isCollapsed) ? 460 : 60;
 
-                MapEngine.map.fitBounds(initBounds, {
-                  padding: { top: 110, bottom: 90, left: padLeft, right: 60 },
-                  maxZoom: 15.5,
-                  duration: 800
-                });
+                  MapEngine.map.fitBounds(initBounds, {
+                    padding: { top: 110, bottom: 90, left: padLeft, right: 60 },
+                    maxZoom: 15.5,
+                    duration: 800
+                  });
+                } else {
+                  MapEngine.map.flyTo({
+                    center: [item.lon, item.lat],
+                    zoom: 16.0,
+                    duration: 800
+                  });
+                }
               } catch (e) {
                 console.warn("[SearchEngine] fitBounds notice:", e);
               }
@@ -9363,8 +9391,8 @@
             }
           };
 
-          // Auto-draw driving route to selected destination so user sees the whole way immediately
-          if (MapEngine.map && typeof MapEngine.map.getSource === 'function') {
+          // Auto-draw driving route only when a real device origin exists
+          if (hasRealOrigin && MapEngine.map && typeof MapEngine.map.getSource === 'function') {
             const destObj = {
               id: item.lot_id || ('place-' + Date.now()),
               name: item.name,
@@ -11229,7 +11257,6 @@
           if (typeof OutletBuddyEngine !== 'undefined') {
             OutletBuddyEngine.init();
           }
-          this.loadNearbyLots(12.9716, 77.5946);
 
           // Network Offline/Online Status Monitor
           const netBanner = document.getElementById('network-status-banner');
@@ -11371,8 +11398,12 @@
               targetLat = Number(STATE.userLocation.lat);
               targetLon = Number(STATE.userLocation.lng);
             } else {
-              targetLat = 12.9716;
-              targetLon = 77.5946;
+              // Rule: No random lot. Do not load parking lots when there is no real fix or searched place!
+              STATE.lots = [];
+              MapEngine.renderLotMarkers([]);
+              UIController.renderLotList([]);
+              this.updateAiScanVisibility();
+              return;
             }
           }
           let apiLots = [];
@@ -11382,9 +11413,16 @@
             console.warn('Could not load nearby lots from API:', e);
           }
           if (window.OutletBuddyEngine && Array.isArray(window.OutletBuddyEngine.stores)) {
-            const obStores = window.OutletBuddyEngine.stores;
-            const existingIds = new Set(obStores.map(s => String(s.id)));
-            STATE.lots = [...obStores, ...(apiLots || []).filter(l => !existingIds.has(String(l.id)))];
+            const obNearby = window.OutletBuddyEngine.stores
+              .map(s => {
+                const dMeters = calculateDistanceMeters(targetLat, targetLon, Number(s.lat), Number(s.lon));
+                const dKm = Number((dMeters / 1000).toFixed(2));
+                const eta = Math.max(1, Math.round((dKm / 25) * 60));
+                return { ...s, distance_km: dKm, distance_str: `${dKm} km`, eta_mins: eta, _distM: dMeters };
+              })
+              .filter(s => s._distM <= 15000);
+            const existingIds = new Set(obNearby.map(s => String(s.id)));
+            STATE.lots = [...obNearby, ...(apiLots || []).filter(l => !existingIds.has(String(l.id)))];
           } else {
             STATE.lots = apiLots || [];
           }
@@ -12526,6 +12564,11 @@
 
         async scanCurrentArea(overrideLat = null, overrideLon = null) {
           if (this.isScanning) return;
+          if (!Number.isFinite(overrideLat) && !STATE.selectedPlace && !STATE.hasRealDeviceFix && !STATE.isManualLocation && MapEngine.map && MapEngine.map.getZoom() < 9) {
+            ParkingApp.locateAndCenterDevice(true, true);
+            ParkingApp.showToast('Enable GPS or search a destination first to scan parking near you.', 'info', 2600);
+            return;
+          }
           this.isScanning = true;
 
           const labelEl = document.getElementById('btn-ai-scan-label');
@@ -12998,13 +13041,13 @@
   </script>
   <script type="module" src="/app/js/locate.js?v=20261125_v66"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261203_v78"></script>
+  <script src="/app/js/ui-polish.js?v=20261205_v79"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v78-v3.2.0-release', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v79-no-autoredirect', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);
