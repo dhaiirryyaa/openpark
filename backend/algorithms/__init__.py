@@ -65,3 +65,4 @@ from .plate_country_parser import parse_plate_region
 from .curb_dwell_estimator import estimate_curb_dwell
 from .peak_overflow_predictor import predict_peak_overflow_risk
 from .valet_handoff_timer import estimate_valet_retrieval_seconds
+from .disabled_bay_allocator import allocate_accessible_bay
