@@ -63,3 +63,4 @@ from .split_settlement import calculate_split_settlement
 from .drainage_capacity import evaluate_lot_drainage_risk
 from .plate_country_parser import parse_plate_region
 from .curb_dwell_estimator import estimate_curb_dwell
+from .peak_overflow_predictor import predict_peak_overflow_risk
