@@ -715,8 +715,12 @@ async def geolocate_client(request: Request):
     """
     import httpx
     forwarded = request.headers.get("x-forwarded-for", "")
-    client_ip = forwarded.split(",")[0].strip() if forwarded else (
-        request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    client_ip = (
+        request.headers.get("cf-connecting-ip")
+        or request.headers.get("true-client-ip")
+        or (forwarded.split(",")[0].strip() if forwarded else "")
+        or request.headers.get("x-real-ip")
+        or (request.client.host if request.client else "")
     )
     if client_ip in ("127.0.0.1", "::1", "localhost", "testclient", ""):
         client_ip = ""
@@ -732,13 +736,18 @@ async def geolocate_client(request: Request):
                 if resp.status_code != 200:
                     continue
                 data = resp.json()
-                lat = data.get("latitude") or data.get("lat")
-                lon = data.get("longitude") or data.get("lon")
+                if data.get("success") is False or data.get("status") == "fail":
+                    continue
+                lat = data.get("latitude") if data.get("latitude") is not None else data.get("lat")
+                lon = data.get("longitude") if data.get("longitude") is not None else data.get("lon")
                 if lat is not None and lon is not None:
+                    f_lat, f_lon = float(lat), float(lon)
+                    if f_lat == 0.0 and f_lon == 0.0:
+                        continue
                     return {
                         "status": "ok",
-                        "lat": float(lat),
-                        "lon": float(lon),
+                        "lat": f_lat,
+                        "lon": f_lon,
                         "city": data.get("city") or "",
                         "region": data.get("region") or data.get("regionName") or "",
                         "country": data.get("country") or "",

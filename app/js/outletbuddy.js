@@ -452,18 +452,30 @@
       if (!window.MapEngine || !window.MapEngine.map || !store) return;
       const map = window.MapEngine.map;
 
-      // Resolve real user origin or searched place origin (never hardcoded Bengaluru coordinates)
+      // Resolve real user origin or searched place origin (never hardcoded or [0, 0] null-coerced coords)
       let startLng = null;
       let startLat = null;
       if (window.STATE && (window.STATE.hasRealDeviceFix || window.STATE.isManualLocation) && window.STATE.userLocation) {
-        if (Number.isFinite(Number(window.STATE.userLocation.lng)) && Number.isFinite(Number(window.STATE.userLocation.lat))) {
-          startLng = Number(window.STATE.userLocation.lng);
-          startLat = Number(window.STATE.userLocation.lat);
+        const rawLng = window.STATE.userLocation.lng;
+        const rawLat = window.STATE.userLocation.lat;
+        if (rawLng !== null && rawLng !== undefined && rawLat !== null && rawLat !== undefined) {
+          const nLng = Number(rawLng);
+          const nLat = Number(rawLat);
+          if (Number.isFinite(nLng) && Number.isFinite(nLat) && !(nLng === 0 && nLat === 0)) {
+            startLng = nLng;
+            startLat = nLat;
+          }
         }
       } else if (window.STATE && window.STATE.selectedPlace) {
-        if (Number.isFinite(Number(window.STATE.selectedPlace.lon)) && Number.isFinite(Number(window.STATE.selectedPlace.lat))) {
-          startLng = Number(window.STATE.selectedPlace.lon);
-          startLat = Number(window.STATE.selectedPlace.lat);
+        const rawLng = window.STATE.selectedPlace.lon;
+        const rawLat = window.STATE.selectedPlace.lat;
+        if (rawLng !== null && rawLng !== undefined && rawLat !== null && rawLat !== undefined) {
+          const nLng = Number(rawLng);
+          const nLat = Number(rawLat);
+          if (Number.isFinite(nLng) && Number.isFinite(nLat) && !(nLng === 0 && nLat === 0)) {
+            startLng = nLng;
+            startLat = nLat;
+          }
         }
       }
 
