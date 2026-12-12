@@ -151,6 +151,9 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 @contextmanager
 def get_db():
+    if os.getenv("VERCEL") and ("localhost" in DATABASE_URL or "127.0.0.1" in DATABASE_URL):
+        yield None
+        return
     conn = None
     try:
         conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor, connect_timeout=3)
@@ -453,13 +456,16 @@ async def start_traccar_port_5055(broadcast_fn):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global redis_client
-    try:
-        redis_client = aioredis.from_url(REDIS_URL, decode_responses=True)
-        await redis_client.ping()
-        print("Connected to Redis successfully.")
-    except Exception as e:
-        print(f"Redis connection warning: {e}. Falling back to in-memory pub/sub.")
+    if os.getenv("VERCEL") and ("localhost" in REDIS_URL or "127.0.0.1" in REDIS_URL):
         redis_client = None
+    else:
+        try:
+            redis_client = aioredis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2.0)
+            await redis_client.ping()
+            print("Connected to Redis successfully.")
+        except Exception as e:
+            print(f"Redis connection warning: {e}. Falling back to in-memory pub/sub.")
+            redis_client = None
 
     # Auto-hydrate SQLite FTS5 from Overture Maps compressed archive on cold boot
     try:
@@ -471,10 +477,12 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"Places hydration warning: {e}")
 
-    # Start Traccar port 5055 OsmAnd listener
-    t_server = await start_traccar_port_5055(manager.broadcast_vehicle)
-    if t_server:
-        print("Traccar Port 5055 listener active on 0.0.0.0:5055")
+    # Start Traccar port 5055 OsmAnd listener (not applicable in serverless functions)
+    t_server = None
+    if not os.getenv("VERCEL"):
+        t_server = await start_traccar_port_5055(manager.broadcast_vehicle)
+        if t_server:
+            print("Traccar Port 5055 listener active on 0.0.0.0:5055")
 
     # Auto-sync fallback lots to Supabase if Supabase is configured
     try:

@@ -9,13 +9,27 @@ import os
 import sqlite3
 import json
 import logging
+import tempfile
 from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger("openpark.places_db")
 
-DB_PATH = os.path.abspath(
+_DEFAULT_DATA_DB = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "data", "places_search.db")
 )
+
+
+def _resolve_default_db_path() -> str:
+    env_override = os.getenv("OPENPARK_PLACES_DB")
+    if env_override:
+        return os.path.abspath(env_override)
+    data_dir = os.path.dirname(_DEFAULT_DATA_DB)
+    if os.getenv("VERCEL") or not (os.path.isdir(data_dir) and os.access(data_dir, os.W_OK)):
+        return os.path.join(tempfile.gettempdir(), "openpark_places_search.db")
+    return _DEFAULT_DATA_DB
+
+
+DB_PATH = _resolve_default_db_path()
 OVERTURE_ARCHIVE_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "data", "overture_places_openpark.json.gz")
 )
