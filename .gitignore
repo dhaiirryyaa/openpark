@@ -28,3 +28,7 @@ venv/
 *.gpkg.zip
 data/geofabrik/geofabrik_index.json
 
+.vercel
+.env
+.env.local
+.env*.local
