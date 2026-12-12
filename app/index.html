@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261209_v84" />
-  <script src="js/outletbuddy.js?v=20261209_v84"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261212_v85" />
+  <script src="js/outletbuddy.js?v=20261212_v85"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -4685,6 +4685,9 @@
         };
 
         const fail = (e) => {
+          if (e) {
+            console.warn('[GPS] Geolocation error:', e.code, e.message);
+          }
           if (e && e.code === 1) {
             permissionDenied = true;
             if (_locWatchId != null) {
@@ -4698,38 +4701,42 @@
           setLoc({ state: (e && e.code === 2) ? 'unavailable' : 'timeout' });
         };
 
-        // Call geolocation synchronously before any async checks to preserve user activation on Safari/iOS/Chrome
-        // 1) Fast cached / OS Wi-Fi CoreLocation fix so laptops & indoor devices lock quickly
-        navigator.geolocation.getCurrentPosition(ok, (e) => {
-          if (e && e.code === 1) fail(e);
-        }, {
-          enableHighAccuracy: false,
-          timeout: Math.max(8000, timeoutMs),
-          maximumAge: 60000
-        });
-
-        // 2) Hardware GNSS / high-accuracy query with low-accuracy fallback on timeout/unavailable
-        navigator.geolocation.getCurrentPosition(ok, (e) => {
-          if (e && e.code === 1) return fail(e);
-          navigator.geolocation.getCurrentPosition(ok, fail, {
-            enableHighAccuracy: false,
-            timeout: timeoutMs,
-            maximumAge: 120000
-          });
-        }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 10000), maximumAge: 15000 });
-
-        // 3) Keep refining continuously; downgrade watch to Wi-Fi/OS if high accuracy is unavailable/times out indoors
-        _locWatchId = navigator.geolocation.watchPosition(ok, (e) => {
-          if (e && e.code === 1) return fail(e);
-          if (!permissionDenied && e && (e.code === 2 || e.code === 3)) {
-            if (_locWatchId != null) {
-              navigator.geolocation.clearWatch(_locWatchId);
-            }
-            _locWatchId = navigator.geolocation.watchPosition(ok, (e2) => {
-              if (e2 && e2.code === 1) fail(e2);
-            }, { enableHighAccuracy: false, maximumAge: 30000, timeout: 30000 });
+        const startWatch = (highAcc = true) => {
+          if (permissionDenied) return;
+          if (_locWatchId != null) {
+            navigator.geolocation.clearWatch(_locWatchId);
           }
-        }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+          _locWatchId = navigator.geolocation.watchPosition(ok, (e) => {
+            if (e && e.code === 1) return fail(e);
+            if (!permissionDenied && highAcc && e && (e.code === 2 || e.code === 3)) {
+              startWatch(false);
+            }
+          }, { enableHighAccuracy: highAcc, maximumAge: highAcc ? 10000 : 30000, timeout: 25000 });
+        };
+
+        // Call one non-competing geolocation request synchronously to preserve user activation & avoid CoreLocation contention
+        navigator.geolocation.getCurrentPosition(
+          (p) => {
+            ok(p);
+            startWatch(true);
+          },
+          (e) => {
+            if (e && e.code === 1) return fail(e);
+            console.warn('[GPS] Initial Wi-Fi/OS probe failed, retrying high accuracy:', e && e.code, e && e.message);
+            navigator.geolocation.getCurrentPosition(
+              (p2) => {
+                ok(p2);
+                startWatch(true);
+              },
+              (e2) => {
+                fail(e2);
+                startWatch(false);
+              },
+              { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 10000), maximumAge: 600000 }
+            );
+          },
+          { enableHighAccuracy: false, timeout: Math.max(10000, timeoutMs), maximumAge: 300000 }
+        );
 
         // React non-blockingly if the user flips the permission in browser settings
         try {
@@ -4755,7 +4762,7 @@
         precise: 'Live GPS active',
         acceptable: 'Live GPS active',
         denied: 'Location access is blocked. Allow it in your browser’s site settings.',
-        unavailable: 'Couldn’t get a location fix. Turn on device location or Wi-Fi.',
+        unavailable: 'Device GPS unavailable — enable Location Services for this browser in OS Settings (Wi-Fi on), or tap Pin My Spot.',
         timeout: 'GPS fix taking longer than expected. Retrying…',
         insecure: 'Location requires a secure (HTTPS) connection.',
       };
@@ -8675,6 +8682,9 @@
                 <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
                   <button class="deck-hero-btn pressable" style="height: 38px; padding: 0 16px; font-size: 12.5px; width: auto;" onclick="ParkingApp.locateAndCenterDevice(true, true)">
                     Use My GPS
+                  </button>
+                  <button class="chip-btn pressable" style="height: 38px; padding: 0 14px; font-size: 12.5px;" onclick="window.PinLocationEngine && window.PinLocationEngine.start()">
+                    Pin My Spot
                   </button>
                   <button class="chip-btn pressable" style="height: 38px; padding: 0 14px; font-size: 12.5px;" onclick="document.getElementById('search-input').focus()">
                     Search Place
@@ -13145,15 +13155,15 @@
       });
     })();
   </script>
-  <script type="module" src="/app/js/locate.js?v=20261209_v84"></script>
+  <script type="module" src="/app/js/locate.js?v=20261212_v85"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261209_v84"></script>
+  <script src="/app/js/ui-polish.js?v=20261212_v85"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v84-no-ip-circle', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v85-gps-seq', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);

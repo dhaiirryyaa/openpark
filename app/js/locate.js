@@ -81,6 +81,9 @@ export function startLocating({ timeoutMs = 15000 } = {}) {
   };
 
   const fail = (e) => {
+    if (e) {
+      console.warn('[GPS] Geolocation error:', e.code, e.message);
+    }
     if (e && e.code === 1) {
       permissionDenied = true;
       if (watchId != null) {
@@ -94,38 +97,42 @@ export function startLocating({ timeoutMs = 15000 } = {}) {
     set({ state: (e && e.code === 2) ? 'unavailable' : 'timeout' });
   };
 
-  // Call geolocation synchronously before any async checks to preserve user activation on Safari/iOS/Chrome
-  // 1) Fast cached / OS Wi-Fi CoreLocation fix so laptops & indoor devices lock quickly
-  navigator.geolocation.getCurrentPosition(ok, (e) => {
-    if (e && e.code === 1) fail(e);
-  }, {
-    enableHighAccuracy: false,
-    timeout: Math.max(8000, timeoutMs),
-    maximumAge: 60000
-  });
-
-  // 2) Hardware GNSS / high-accuracy query with low-accuracy retry on error/timeout
-  navigator.geolocation.getCurrentPosition(ok, (e) => {
-    if (e && e.code === 1) return fail(e);
-    navigator.geolocation.getCurrentPosition(ok, fail, {
-      enableHighAccuracy: false,
-      timeout: timeoutMs,
-      maximumAge: 120000
-    });
-  }, { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 10000), maximumAge: 15000 });
-
-  // 3) Continuous watch: start with high accuracy, downgrade to Wi-Fi/OS if high accuracy is unavailable/times out indoors
-  watchId = navigator.geolocation.watchPosition(ok, (e) => {
-    if (e && e.code === 1) return fail(e);
-    if (!permissionDenied && e && (e.code === 2 || e.code === 3)) {
-      if (watchId != null) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-      watchId = navigator.geolocation.watchPosition(ok, (e2) => {
-        if (e2 && e2.code === 1) fail(e2);
-      }, { enableHighAccuracy: false, maximumAge: 30000, timeout: 30000 });
+  const startWatch = (highAcc = true) => {
+    if (permissionDenied) return;
+    if (watchId != null) {
+      navigator.geolocation.clearWatch(watchId);
     }
-  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+    watchId = navigator.geolocation.watchPosition(ok, (e) => {
+      if (e && e.code === 1) return fail(e);
+      if (!permissionDenied && highAcc && e && (e.code === 2 || e.code === 3)) {
+        startWatch(false);
+      }
+    }, { enableHighAccuracy: highAcc, maximumAge: highAcc ? 10000 : 30000, timeout: 25000 });
+  };
+
+  // Call one non-competing geolocation request synchronously to preserve user activation & avoid CoreLocation contention
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      ok(p);
+      startWatch(true);
+    },
+    (e) => {
+      if (e && e.code === 1) return fail(e);
+      console.warn('[GPS] Initial Wi-Fi/OS probe failed, retrying high accuracy:', e && e.code, e && e.message);
+      navigator.geolocation.getCurrentPosition(
+        (p2) => {
+          ok(p2);
+          startWatch(true);
+        },
+        (e2) => {
+          fail(e2);
+          startWatch(false);
+        },
+        { enableHighAccuracy: true, timeout: Math.min(timeoutMs, 10000), maximumAge: 600000 }
+      );
+    },
+    { enableHighAccuracy: false, timeout: Math.max(10000, timeoutMs), maximumAge: 300000 }
+  );
 
   // React non-blockingly if the user toggles browser permission in site settings
   try {
@@ -151,7 +158,7 @@ export const LOCATION_MESSAGES = {
   precise: 'Live GPS active',
   acceptable: 'Live GPS active',
   denied: 'Location access is blocked. Allow it in your browser’s site settings.',
-  unavailable: 'Couldn’t get a location fix. Turn on device location or Wi-Fi.',
+  unavailable: 'Device GPS unavailable — enable Location Services for this browser in OS Settings (Wi-Fi on), or tap Pin My Spot.',
   timeout: 'GPS fix taking longer than expected. Retrying…',
   insecure: 'Location requires a secure (HTTPS) connection.',
 };
