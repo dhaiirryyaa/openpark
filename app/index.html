@@ -2843,8 +2843,8 @@
       transform: translateY(-1px);
     }
   </style>
-  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261212_v85" />
-  <script src="js/outletbuddy.js?v=20261212_v85"></script>
+  <link rel="stylesheet" href="/app/css/ui-polish.css?v=20261212_v86" />
+  <script src="js/outletbuddy.js?v=20261212_v86"></script>
 </head>
 <body class="theme-outletbuddy">
 
@@ -4992,8 +4992,14 @@
         if (locBtn) locBtn.classList.remove('active-blue', 'active-pulse');
         STATE.isTrackingLocation = false;
         if (pillText) pillText.innerText = loc.state === 'denied' ? 'GPS Blocked' : 'GPS Standby';
+        const hintEl = document.getElementById('empty-gps-status-hint');
+        if (hintEl && (loc.state === 'unavailable' || loc.state === 'denied')) {
+          hintEl.style.display = 'block';
+          const btnIp = document.getElementById('btn-use-approx-ip');
+          if (btnIp) btnIp.style.display = 'inline-flex';
+        }
         const msg = LOCATION_MESSAGES[loc.state];
-        if (msg && typeof ParkingApp !== 'undefined' && ParkingApp.showToast) {
+        if (STATE._manualGpsRequested && msg && typeof ParkingApp !== 'undefined' && ParkingApp.showToast) {
           ParkingApp.showToast(msg, 'warning', 5000);
         }
       });
@@ -8678,7 +8684,10 @@
                   <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                 </div>
                 <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--text-primary);">Where are you heading?</div>
-                <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.45;">Search any destination above or enable device GPS to discover real-time parking bays near you.</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.45;">Search any destination above or enable device GPS to discover real-time parking bays near you.</div>
+                <div id="empty-gps-status-hint" style="display: none; font-size: 11.5px; color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.4;">
+                  Browser GPS unavailable here. Turn on OS Location Services + Wi-Fi for this browser, or pick your spot manually.
+                </div>
                 <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
                   <button class="deck-hero-btn pressable" style="height: 38px; padding: 0 16px; font-size: 12.5px; width: auto;" onclick="ParkingApp.locateAndCenterDevice(true, true)">
                     Use My GPS
@@ -8688,6 +8697,9 @@
                   </button>
                   <button class="chip-btn pressable" style="height: 38px; padding: 0 14px; font-size: 12.5px;" onclick="document.getElementById('search-input').focus()">
                     Search Place
+                  </button>
+                  <button id="btn-use-approx-ip" class="chip-btn pressable" style="display: none; height: 36px; padding: 0 12px; font-size: 12px;" onclick="ParkingApp.useApproxIpCity && ParkingApp.useApproxIpCity()">
+                    Use IP City
                   </button>
                 </div>
               </div>
@@ -11447,6 +11459,7 @@
         },
 
         locateAndCenterDevice(followCamera = true, notify = true) {
+          STATE._manualGpsRequested = Boolean(notify);
           const locBtn = document.getElementById('btn-my-location');
           if (locBtn) locBtn.classList.add('active-blue', 'active-pulse');
           STATE.isCameraFollowing = followCamera;
@@ -11479,6 +11492,7 @@
         },
 
         startRealtimeDeviceLocation() {
+          STATE._manualGpsRequested = false;
           const locBtn = document.getElementById('btn-my-location');
           if (locBtn) locBtn.classList.add('active-blue', 'active-pulse');
           STATE.isCameraFollowing = true;
@@ -11933,27 +11947,67 @@
           }, 1000);
         },
 
+        async useApproxIpCity() {
+          try {
+            const res = await fetch('/api/geolocate');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data && isValidLatLon(data.lat, data.lon)) {
+              const cityLabel = data.city ? `${data.city}${data.region ? ', ' + data.region : ''}` : 'Approximate IP City';
+              PinLocationEngine.applySpot(Number(data.lat), Number(data.lon), cityLabel);
+              return;
+            }
+          } catch (e) {
+            console.warn('[OpenPark] IP city lookup failed:', e);
+          }
+          this.showToast('Could not detect city from IP — try Search Place or Pin My Spot.', 'warning', 3500);
+        },
+
         showToast(message, type = 'info', duration = 3000) {
+          const msgKey = String(message || '').trim();
           const container = document.getElementById('toast-container');
           if (container) {
+            // Deduplicate: update timer on an existing identical toast instead of stacking duplicates
+            const existing = Array.from(container.children).find((el) => el.dataset && el.dataset.toastMsg === msgKey);
+            if (existing) {
+              clearTimeout(existing._hideTimer);
+              clearTimeout(existing._removeTimer);
+              existing.className = `toast-pill toast-${type} show`;
+              existing._hideTimer = setTimeout(() => {
+                existing.classList.remove('show');
+                existing._removeTimer = setTimeout(() => { if (existing.parentNode) existing.parentNode.removeChild(existing); }, 300);
+              }, duration);
+              return;
+            }
+
+            // Cap visible stack to max 2 pills so banners never flood the viewport
+            while (container.children.length >= 2) {
+              const oldest = container.firstElementChild;
+              if (!oldest) break;
+              clearTimeout(oldest._hideTimer);
+              clearTimeout(oldest._removeTimer);
+              container.removeChild(oldest);
+            }
+
             const pill = document.createElement('div');
             const icons = { success: '✓', warning: '⚠', error: '✕', info: 'ℹ' };
             const icon = icons[type] || 'ℹ';
             pill.className = `toast-pill toast-${type}`;
+            pill.dataset.toastMsg = msgKey;
             pill.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
             container.appendChild(pill);
-            // trigger animation
             requestAnimationFrame(() => pill.classList.add('show'));
-            setTimeout(() => {
+            pill._hideTimer = setTimeout(() => {
               pill.classList.remove('show');
-              setTimeout(() => { if (pill.parentNode) pill.parentNode.removeChild(pill); }, 300);
+              pill._removeTimer = setTimeout(() => { if (pill.parentNode) pill.parentNode.removeChild(pill); }, 300);
             }, duration);
           } else {
             const toast = document.getElementById('toast');
             if (toast) {
               toast.innerText = message;
               toast.classList.add('show');
-              setTimeout(() => toast.classList.remove('show'), duration);
+              clearTimeout(toast._hideTimer);
+              toast._hideTimer = setTimeout(() => toast.classList.remove('show'), duration);
             }
           }
         }
@@ -13155,15 +13209,15 @@
       });
     })();
   </script>
-  <script type="module" src="/app/js/locate.js?v=20261212_v85"></script>
+  <script type="module" src="/app/js/locate.js?v=20261212_v86"></script>
   <script src="/app/js/animated-list.js?v=20261125_v66"></script>
-  <script src="/app/js/ui-polish.js?v=20261212_v85"></script>
+  <script src="/app/js/ui-polish.js?v=20261212_v86"></script>
   <script src="/app/js/jelly-radio.js?v=20261125_v66"></script>
   <script src="/app/js/fable-motion.js?v=20261125_v66"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/app/sw.js?v=v85-gps-seq', { scope: '/app/' })
+        navigator.serviceWorker.register('/app/sw.js?v=v86-toast-dedup', { scope: '/app/' })
           .then((reg) => {
             reg.update();
             console.log('[OpenPark] Offline PWA Service Worker registered:', reg.scope);
