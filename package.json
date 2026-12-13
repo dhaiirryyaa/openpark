@@ -1,0 +1,17 @@
+{
+  "name": "openpark",
+  "version": "3.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build_ts.mjs",
+    "test": "node --test src/__tests__/*.test.ts",
+    "check": "npm run typecheck && npm run build && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

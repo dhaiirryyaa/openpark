@@ -1,0 +1,7 @@
+# GitHub Linguist classification: authored frontend lives in strict TypeScript (src/)
+app/vendor/** linguist-vendored
+app/js/** linguist-generated=true
+data/** linguist-vendored
+docs/** linguist-documentation
+submission/** linguist-vendored
+backend/tests/** linguist-documentation=false

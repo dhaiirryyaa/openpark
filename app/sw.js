@@ -2,13 +2,14 @@
    Enables 100% offline self-contained launch, precaching, tile persistence & API fallbacks.
 */
 
-const CACHE_NAME = 'openpark-offline-v86-toast-dedup';
+const CACHE_NAME = 'openpark-offline-v87-typescript';
 const PRECACHE_ASSETS = [
   '/favicon.ico',
   '/app/',
   '/app/index.html',
   '/app/manifest.json',
   '/app/css/ui-polish.css',
+  '/app/js/openpark-core.js',
   '/app/js/locate.js',
   '/app/js/ui-polish.js',
   '/app/js/outletbuddy.js',
