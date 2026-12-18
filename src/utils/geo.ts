@@ -14,8 +14,12 @@ export function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lo
 }
 
 export function calculateBearing(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const y = Math.sin(lon2 - lon1) * Math.cos(lat2);
+  const toRad = (deg: number): number => (deg * Math.PI) / 180;
+  const phi1 = toRad(lat1);
+  const phi2 = toRad(lat2);
+  const dLon = toRad(lon2 - lon1);
+  const y = Math.sin(dLon) * Math.cos(phi2);
   const x =
-    Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon2 - lon1);
+    Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
